@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Frühstücksritt</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f3c9a8;font-family:Georgia,'Times New Roman',serif;color:#4a2416;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.panel{background:#fff6e8f0;border:2px solid #e0a050;border-radius:16px;box-shadow:0 8px 30px #6a304040}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 70%,#ffd88a,#f2a6a0 45%,#8aa8dc 100%);z-index:10;transition:opacity .8s}
+#load h1{font-weight:normal;letter-spacing:.04em;font-size:clamp(30px,7vw,60px);margin:0 0 18px;color:#fff8e8;text-shadow:0 2px 12px #b0503080}
+#bar{width:min(320px,70vw);height:7px;border-radius:4px;background:#ffffff55;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a5a,#ffd060)}
+#lmsg{margin-top:12px;font-size:15px;color:#5a2a3a}
+#intro{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;background:#3a203030}
+#intro .panel,#win .panel{max-width:min(470px,88vw);padding:22px 26px;line-height:1.5;font-size:16px}
+#intro h2,#win h2{margin:0 0 8px;font-weight:normal;font-size:28px;color:#c0402a}
+.go{margin-top:14px;font:18px Georgia,serif;background:#ff7a4a;color:#fff;border:0;border-radius:24px;padding:10px 24px;cursor:pointer;box-shadow:0 3px 0 #b04a2a}
+#win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;background:#3a203030}
+#hud{position:fixed;left:12px;top:10px;max-width:calc(100vw - 24px);z-index:5;pointer-events:none;text-shadow:0 1px 3px #fff8}
+#hud b{font-weight:normal;font-size:20px;color:#8a2a1a}
+#sugar{font-size:17px;margin-top:2px;color:#4a2416}
+#stats{font:11px/1.4 ui-monospace,Menlo,monospace;color:#5a3040;opacity:.75;margin-top:4px;white-space:pre}
+#msg{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:6;font-size:clamp(18px,3.4vw,28px);color:#fff;text-shadow:0 2px 8px #8a2a1a,0 0 2px #8a2a1a;pointer-events:none;opacity:0;transition:opacity .35s;white-space:nowrap}
+@media (max-width:600px){#hud{top:96px}#stats{font-size:10px}#msg{top:30%}}
+#btns{position:fixed;right:10px;top:10px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+#btns button{font:14px Georgia,serif;background:#fff6e8e8;color:#7a3020;border:1px solid #e0a050;border-radius:18px;padding:7px 12px;cursor:pointer}
+#btns button.on{background:#ff8a4a;color:#fff;border-color:#ff8a4a}
+#help{position:fixed;right:10px;top:54px;z-index:6;padding:10px 14px;font-size:13px;line-height:1.55;max-width:270px;display:none}
+#help kbd{font:12px ui-monospace,monospace;background:#e0a05033;border-radius:3px;padding:0 4px}
+#joy{position:fixed;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#ffffff40;border:2px solid #ffffffaa;z-index:6;display:none;touch-action:none}
+#knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#ff8a4acc;box-shadow:0 0 12px #ff8a4a88}
+#jump{position:fixed;right:26px;bottom:34px;width:86px;height:86px;border-radius:50%;background:#ff8a4a66;border:2px solid #fff;color:#fff;font:16px Georgia,serif;z-index:6;display:none;touch-action:none}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:20;background:#f3c9a8;color:#5a2a1a}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load"><h1>Frühstücksritt</h1><div id="bar"><i></i></div><div id="lmsg">Kaffee wird aufgesetzt…</div></div>
+<div id="intro"><div class="panel"><h2>6:30 Uhr auf der Alm-Terrasse</h2>
+Die Riesen schlafen noch. Auf ihrem Frühstückstisch zieht der Sonnenaufgang über Spiegelei, Milchschüssel und Zuckerwürfeldorf.<br><br>
+<b>Gustav</b>, ein Gummibär mit Kronkorken-Helm, und seine Rennschnecke <b>Gerda</b> haben einen Auftrag: <b>20 Zuckerwürfel</b> einsammeln und in die <b>rote Kaffeetasse</b> bringen – bevor jemand ungesüßten Kaffee trinken muss.<br><br>
+Über Salzstangen, Brotkrusten und Zahnstocher-Zäune wird gesprungen. Die Milchrinne überquert man auf dem Löffel.
+<br><button class="go" id="goBtn">Los, Gerda!</button></div></div>
+<div id="win"><div class="panel"><h2>Kaffee perfekt gesüßt!</h2>Alle 20 Zuckerwürfel sind in der Tasse. Gerda ist offiziell die schnellste Schnecke diesseits der Butterdose.<br><button class="go" id="againBtn">Nochmal reiten</button></div></div>
+<div id="hud"><b>Frühstücksritt</b><div id="sugar"></div><div id="stats"></div></div>
+<div id="msg"></div>
+<div id="btns"><button id="bAuto" class="on">Auto-Ritt</button><button id="bTour">Rundflug</button><button id="bRes">Auflösung: Auto</button><button id="bHelp">?</button></div>
+<div id="help" class="panel"><b>Desktop</b><br><kbd>W A S D</kbd> reiten · <kbd>Shift</kbd> Turbo-Schleim · <kbd>Leertaste</kbd> springen<br>Ziehen = umsehen · Mausrad = Zoom<br><kbd>T</kbd> Rundflug · <kbd>R</kbd> Auto-Ritt<br><b>Handy</b><br>Joystick unten links · Sprung unten rechts<br>Ziehen = umsehen · zwei Finger = Zoom<br><br>Auto-Ritt folgt dem Tellerrand und springt selbst. Sobald du lenkst, übernimmst du; nach ein paar Sekunden Ruhe reitet Gerda wieder allein.<br>Zucker einsammeln → zur roten Tasse bringen.</div>
+<div id="joy"><div id="knob"></div></div>
+<button id="jump">Hopp!</button>
+<div id="err"></div>
+<script type="module">
+// ======================================================================
+//  Frühstücksritt — eine Frühstückstafel, ganz aus Ölfarben-Pinselstrichen
+// ======================================================================
+const canvas=document.getElementById('c');
+const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+const errBox=document.getElementById('err');
+function fail(m){errBox.style.display='flex';errBox.textContent=m;throw new Error(m);}
+if(!gl)fail('WebGL2 ist in diesem Browser nicht verfügbar.');
+
+const IS_TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+const DENS=IS_TOUCH?0.42:1.0;
+const GRASS_N=IS_TOUCH?30000:90000;
+const GRASS_T=40.0;
+const SKY_R=3000;
+const NBONES=34;
+const RAPIER_URL='https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs';
+
+// ---------------------------------------------------------------- utils
+let _s=7031130;
+function rnd(){_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+const PI=Math.PI,TAU=PI*2;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const v3={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}};
+function perp(w){const a=Math.abs(w[1])<0.9?[0,1,0]:[1,0,0];const e1=v3.norm(v3.cross(w,a));return[e1,v3.cross(w,e1)];}
+function randUnit(){let x,y,z,l;do{x=rnd()*2-1;y=rnd()*2-1;z=rnd()*2-1;l=x*x+y*y+z*z;}while(l>1||l<1e-4);l=Math.sqrt(l);return[x/l,y/l,z/l];}
+const M4={
+  I:()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),
+  mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;},
+  T(x,y,z){const m=M4.I();m[12]=x;m[13]=y;m[14]=z;return m;},
+  S(x,y,z){const m=M4.I();m[0]=x;m[5]=y;m[10]=z;return m;},
+  RX(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);},
+  RY(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);},
+  RZ(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]);},
+  ap(m,p){return[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];},
+  persp(fy,a,n,f){const t=1/Math.tan(fy/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]);},
+  look(e,t,u){const f=v3.norm(v3.sub(t,e)),s=v3.norm(v3.cross(f,u)),q=v3.cross(s,f);
+    return new Float32Array([s[0],q[0],-f[0],0,s[1],q[1],-f[1],0,s[2],q[2],-f[2],0,-v3.dot(s,e),-v3.dot(q,e),v3.dot(f,e),1]);},
+};
+const chain=(...ms)=>ms.reduce((a,b)=>M4.mul(a,b));
+
+// ---------------------------------------------------------------- the table (mirrored in GLSL)
+// 1 unit ≈ 1 cm. A round wooden table (r 340) on an alpine terrace; beyond: meadow, hedge, forest, Alps.
+const RZ=x=>118+3*Math.sin(x*0.021);           // milk groove between two planks
+const BOWL=[250,116],BR=46;                      // cereal bowl, full of milk
+const COFFEE=[-262,119],COFR=31;                 // spilled coffee puddle (end of the milk groove)
+const MUG=[-40,-105],MUGR=13;                    // the red coffee mug (delivery target)
+const YOLK=[4,6];
+const MILKY=15.2,GROOVEY=-1.0,COFY=0.12;
+function terrainH(x,z){
+  const r=Math.hypot(x,z);let h=0;
+  h+=0.6*(1-sst(62,66,r));                                       // plate
+  const dy=Math.hypot(x-YOLK[0],z-YOLK[1]);h+=5.5*(1-sst(0,11.5,dy));          // the yolk hill
+  const dn=Math.hypot(x+70,z+200);h+=2.4*(1-sst(30,44,dn))*Math.abs(Math.sin(x*0.22+Math.sin(z*0.1)*2))*(0.6+0.4*Math.sin(z*0.17)); // crumpled napkin
+  const ds=Math.hypot(x-150,z+165);h+=4*(1-sst(0,34,ds))*(0.8+0.2*Math.sin(x*0.3));  // spilled sugar dune
+  h-=130*sst(338,350,r);                                         // table edge
+  const db=Math.hypot(x-BOWL[0],z-BOWL[1]);
+  if(db<BR+9){const outer=16*(1-sst(BR+1,BR+9,db)),inner=13.6+2.4*sst(BR-4,BR,db);let rim=db<BR?inner:outer;
+    if(x<BOWL[0]&&db>BR-3&&db<BR+3)rim-=1.2*Math.exp(-Math.pow((z-BOWL[1])/4,2));h=Math.max(h,rim);}
+  const cv=(1-sst(4,9,Math.abs(z-RZ(x))))*sst(-262,-246,x)*(1-sst(BOWL[0]-BR-12,BOWL[0]-BR-6,x));
+  return h+(-2.6-h)*cv;
+}
+function inGroove(x,z){return Math.abs(z-RZ(x))<6&&x>-255&&x<BOWL[0]-BR-8;}
+function groundPhys(x,z){const h=terrainH(x,z);if(inGroove(x,z))return Math.max(h,GROOVEY-0.55);
+  if(Math.hypot(x-BOWL[0],z-BOWL[1])<BR-1)return Math.max(h,MILKY-0.55);return h;}
+function tNormal(x,z){const e=0.5;return v3.norm([terrainH(x-e,z)-terrainH(x+e,z),2*e,terrainH(x,z-e)-terrainH(x,z+e)]);}
+
+const VIL=[-150,30],SALT=[-174,52],TOASTER=[105,-58],BUTTER=[84,-36],CUPCAKE=[-226,152];
+const ringPt=a=>[60*Math.cos(a),60*Math.sin(a)];
+const aV=Math.atan2(VIL[1],VIL[0]),aT=Math.atan2(TOASTER[1],TOASTER[0]),aM=Math.atan2(MUG[1],MUG[0]);
+const ROADS=[[ringPt(aV),VIL],[VIL,[-150,182]],[ringPt(aT),[98,-50]],[[-182,16],[-120,44]],[[-150,30],[-176,46]],[ringPt(aM),[-36,-90]],[[-150,140],[-215,145]]];
+function segInfo(p,a,b){const bx=b[0]-a[0],bz=b[1]-a[1],px=p[0]-a[0],pz=p[1]-a[1];const h=clamp((px*bx+pz*bz)/(bx*bx+bz*bz),0,1);const l=Math.hypot(bx,bz);return[Math.hypot(px-bx*h,pz-bz*h),bx/l,bz/l];}
+function roadInfo(x,z){let best=[1e9,1,0];for(const s of ROADS){const q=segInfo([x,z],s[0],s[1]);if(q[0]<best[0])best=q;}return best;}
+const CRESS=[[30,-150,26],[162,26,30],[-40,178,32],[-232,-40,28],[60,190,22]];
+function inCress(x,z){for(const w of CRESS){if(Math.abs(x-w[0])<w[2]&&Math.abs(z-w[1])<w[2]*0.62)return w;}return null;}
+const KNOTS=[];for(let i=0;i<46;i++){const a=i*2.39996,r=Math.sqrt((i+0.5)/46)*320;KNOTS.push([r*Math.cos(a),r*Math.sin(a),3+((i*37)%5)]);}
+
+const SUN=v3.norm([0.55,0.40,0.74]);
+
+// ---------------------------------------------------------------- palettes: [highlight paint, shadow paint]
+const P=(hi,lo,len,wid,jit=0.14)=>({hi:hex(hi),lo:hex(lo),len,wid,jit});
+const PAL={
+  woodA:P('#f2b670','#8a5260',0.75,0.17,0.12),woodB:P('#dc9a5a','#784458',0.75,0.17,0.12),gap:P('#5a3020','#24122a',0.7,0.14),knot:P('#9a5a30','#3a1a30',0.4,0.12),
+  edge:P('#c08050','#4a2440',0.7,0.2),meadow:P('#9ac860','#2c4a58',0.8,0.25),
+  porc:P('#fffaf0','#a8a6d4',0.5,0.15,0.08),blue:P('#3a62d0','#1a2470',0.32,0.09,0.12),
+  white:P('#fffdf4','#c4b8d4',0.42,0.13,0.08),lace:P('#f0a650','#7a4030',0.2,0.07,0.18),yolk:P('#ffc020','#d05a10',0.42,0.13,0.1),
+  bacon:P('#f08a78','#7a2440',0.3,0.1),fat:P('#fff0e0','#c09ab0',0.3,0.08),
+  napkin:P('#ffd6e4','#a06a98',0.5,0.15),sugar:P('#ffffff','#b6b4dc',0.35,0.12,0.1),road:P('#fff6ec','#c2aed0',0.55,0.18,0.08),
+  card:P('#d8c0a0','#6a5a78',0.45,0.15),cress:P('#b4e070','#3a6a48',0.2,0.035,0.16),cressLeaf:P('#9cd860','#2a5a40',0.07,0.045),
+  bowl:P('#eef4ff','#6a76b0',0.45,0.14,0.08),bowlBand:P('#4a82e0','#1a3080',0.4,0.12),
+  milk:P('#fffaf2','#c8bed2',0.9,0.14,0.06),coffee:P('#9a6440','#2a140c',0.8,0.14,0.08),flake:P('#f6b840','#8a4a20',0.25,0.13,0.18),
+  fall:P('#fffcf6','#c0b6cc',0.5,0.1,0.06),foam:P('#ffffff','#d0c8d8',0.25,0.11,0.06),
+  straw:P('#ff4646','#7a1034',0.16,0.06),seed:P('#ffe27a','#a07020',0.05,0.025),leaf:P('#68b850','#1a4a3a',0.22,0.08),
+  grape:P('#a060c0','#3a1a50',0.16,0.06),orange:P('#ffa830','#b04a28',0.2,0.07),
+  broc:P('#74b858','#1a4434',0.22,0.09,0.18),stalk:P('#c4e08e','#4a6a48',0.24,0.07),chive:P('#70c864','#1a5034',0.6,0.05,0.14),
+  pretzel:P('#c0682a','#4a1c22',0.2,0.07),salt:P('#ffffff','#b0b0d0',0.06,0.04,0.05),crust:P('#c47a38','#4a2228',0.24,0.09),
+  pick:P('#f6e0aa','#8a6c70',0.18,0.05),chrome:P('#f4f8ff','#4e5680',0.4,0.12,0.06),toast:P('#f0c070','#8a5430',0.32,0.1),toastCrust:P('#a8642c','#4a2420',0.3,0.1),
+  slot:P('#ff6a20','#ffb040',0.2,0.06,0.1),butter:P('#ffe680','#b09060',0.3,0.1,0.08),
+  sugarWall:P('#ffffff','#a8acd8',0.3,0.1,0.07),knaeck:P('#dca868','#6a4440',0.32,0.1),choc:P('#8a5030','#2a1012',0.32,0.1),wafer:P('#f2c890','#8a6a60',0.32,0.1),
+  glass:P('#f2f8ff','#8a92c0',0.4,0.12,0.06),pepper:P('#b0703a','#3a1a20',0.4,0.12),dark:P('#4a3040','#1a0a1a',0.2,0.07),
+  winLit:P('#ffe07a','#ff9a30',0.12,0.05,0.1),flame:P('#fff4a0','#ff9a20',0.06,0.03,0.06),
+  mug:P('#f04a46','#7a1840',0.42,0.13,0.08),dot:P('#ffffff','#c8b8d8',0.1,0.08,0.05),steam:P('#ffffff','#e0d0f0',0.7,0.16,0.05),
+  cup:P('#80d4ec','#2a5e90',0.3,0.1),frost:P('#ffb4d4','#b04a88',0.26,0.09),candle:P('#fff0f6','#d07aa0',0.12,0.05),
+  foot:P('#d8c0ae','#6a5470',0.07,0.03),shellA:P('#f0a84c','#7a3424',0.09,0.032),shellB:P('#7a3a1c','#2a0e14',0.09,0.032),
+  eye:P('#ffffff','#b0b0d0',0.04,0.025,0.04),pupil:P('#1a1020','#000000',0.03,0.02,0.02),
+  gummy:P('#ff5440','#a01840',0.06,0.026,0.1),gummyB:P('#ff8a6a','#c03050',0.06,0.026,0.1),cap:P('#f0f0f8','#666a8a',0.05,0.02,0.06),capTop:P('#e83a3a','#7a1028',0.05,0.025),
+  flag:P('#ffe060','#c07a20',0.14,0.05),licorice:P('#3a2028','#0a0408',0.05,0.012),slime:P('#f4fbff','#a8b8d8',0.5,0.3,0.04),
+  cube:P('#ffffff','#b4b8e4',0.12,0.05,0.06),
+  hedge:P('#6aa858','#1c3c48',0,0),forest:P('#3c7a5c','#142a44',0,0),alps:P('#9a9ccc','#4a4c86',0,0),snow:P('#ffe2ea','#a8a0d0',0,0),
+};
+const CRUMB=[P('#e8b878','#7a4a3a',0.05,0.03),P('#d49650','#5a3030',0.06,0.035),P('#fff0d0','#b0a0a0',0.04,0.02)];
+const SPRINK=['#ff5a8a','#5ab0ff','#ffd040','#70d070','#c070ff','#ff8a40'].map(c=>P(c,c,0.07,0.022,0.1));
+SPRINK.forEach(p=>p.lo=scl(p.lo,0.55));
+
+// ---------------------------------------------------------------- stroke buffer (same engine as StarryNightRide)
+const E={mat:0,bone:0,anim:0,ha:0,la:0,sway:0,bend:0};
+class SB{
+  constructor(cap){this.n=0;this.cap=0;this.grow(cap);}
+  grow(c){const f=(T,k,o)=>{const a=new T(c*k);if(o)a.set(o);return a;};
+    this.pos=f(Float32Array,3,this.pos);this.nrm=f(Int8Array,4,this.nrm);this.dir=f(Int8Array,4,this.dir);this.size=f(Float32Array,2,this.size);
+    this.hi=f(Uint8Array,4,this.hi);this.lo=f(Uint8Array,4,this.lo);this.misc=f(Float32Array,2,this.misc);this.mat=f(Uint8Array,4,this.mat);this.cap=c;}
+  push(px,py,pz,nx,ny,nz,dx,dy,dz,len,wid,pal,jo){
+    if(this.n>=this.cap)this.grow(Math.ceil(this.cap*1.6)+1024);
+    const i=this.n++;let l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    const dn=dx*nx+dy*ny+dz*nz;dx-=nx*dn;dy-=ny*dn;dz-=nz*dn;l=Math.hypot(dx,dy,dz);
+    if(l<1e-4){const q=perp([nx,ny,nz])[0];dx=q[0];dy=q[1];dz=q[2];}else{dx/=l;dy/=l;dz/=l;}
+    const p3=i*3,p4=i*4,p2=i*2;
+    this.pos[p3]=px;this.pos[p3+1]=py;this.pos[p3+2]=pz;
+    this.nrm[p4]=Math.round(nx*127);this.nrm[p4+1]=Math.round(ny*127);this.nrm[p4+2]=Math.round(nz*127);this.nrm[p4+3]=Math.round(clamp(E.bend,-1,1)*127);
+    this.dir[p4]=Math.round(dx*127);this.dir[p4+1]=Math.round(dy*127);this.dir[p4+2]=Math.round(dz*127);this.dir[p4+3]=Math.round(clamp(E.sway,0,1)*127);
+    this.size[p2]=len;this.size[p2+1]=wid;
+    const j=jo??pal.jit,b=1+(rnd()-0.5)*j,ch=j*0.45;
+    for(let k=0;k<3;k++){this.hi[p4+k]=clamp(pal.hi[k]*(b+(rnd()-0.5)*ch)*255,0,255);this.lo[p4+k]=clamp(pal.lo[k]*(b+(rnd()-0.5)*ch)*255,0,255);}
+    this.hi[p4+3]=clamp(E.ha*255,0,255);this.lo[p4+3]=clamp(E.la*255,0,255);
+    this.misc[p2]=rnd();this.misc[p2+1]=rnd();
+    this.mat[p4]=E.mat;this.mat[p4+1]=E.bone;this.mat[p4+2]=E.anim;this.mat[p4+3]=0;
+  }
+  pushV(p,n,d,len,wid,pal,j){this.push(p[0],p[1],p[2],n[0],n[1],n[2],d[0],d[1],d[2],len,wid,pal,j);}
+}
+
+// ---------------------------------------------------------------- surface samplers
+let DM=DENS;
+const cnt=(area,dens)=>{const c=area*dens*DM;return Math.floor(c)+(rnd()<c%1?1:0);};
+function ellip(S,c,r,basis,dens,pal,opt={}){
+  const[e1,e2,e3]=basis||[[1,0,0],[0,1,0],[0,0,1]];const a=r[0],b=r[1],cc=r[2];
+  const area=4*PI*Math.pow((Math.pow(a*b,1.6)+Math.pow(a*cc,1.6)+Math.pow(b*cc,1.6))/3,1/1.6);
+  const n=Math.max(4,cnt(area,dens));const k=opt.k||1;
+  for(let i=0;i<n;i++){
+    const u=randUnit();if(opt.filter&&!opt.filter(u))continue;
+    const p=[c[0]+e1[0]*u[0]*a+e2[0]*u[1]*b+e3[0]*u[2]*cc,c[1]+e1[1]*u[0]*a+e2[1]*u[1]*b+e3[1]*u[2]*cc,c[2]+e1[2]*u[0]*a+e2[2]*u[1]*b+e3[2]*u[2]*cc];
+    const q=[u[0]/a,u[1]/b,u[2]/cc];const nn=[e1[0]*q[0]+e2[0]*q[1]+e3[0]*q[2],e1[1]*q[0]+e2[1]*q[1]+e3[1]*q[2],e1[2]*q[0]+e2[2]*q[1]+e3[2]*q[2]];
+    const d=opt.dirFn?opt.dirFn(u,p):(opt.dir||e3);const pal2=opt.palFn?opt.palFn(u,p):pal;
+    S.pushV(p,nn,[d[0]+(rnd()-.5)*.4,d[1]+(rnd()-.5)*.4,d[2]+(rnd()-.5)*.4],pal2.len*k*(0.75+rnd()*0.5),pal2.wid*k*(0.8+rnd()*0.4),pal2);
+  }
+}
+const rotXBasis=a=>[[1,0,0],[0,Math.cos(a),Math.sin(a)],[0,-Math.sin(a),Math.cos(a)]];
+function seg(S,a,b,r0,r1,dens,pal,opt={}){
+  const w0=v3.sub(b,a),L=v3.len(w0),w=v3.mul(w0,1/L);const[e1,e2]=perp(w);
+  const n=Math.max(opt.min??3,cnt(PI*(r0+r1)*L,dens));const k=opt.k||1;const a0=opt.a0??0,a1=opt.a1??TAU;
+  for(let i=0;i<n;i++){
+    const t=rnd(),an=lerp(a0,a1,rnd()),r=lerp(r0,r1,t);
+    const rad=v3.add(v3.mul(e1,Math.cos(an)),v3.mul(e2,Math.sin(an)));
+    const p=v3.add(v3.add(a,v3.mul(w,t*L)),v3.mul(rad,r));const nn=v3.add(rad,v3.mul(w,(r0-r1)/L));
+    const d=opt.around?v3.cross(w,rad):w;const pal2=opt.palFn?opt.palFn(t,an):pal;
+    S.pushV(p,nn,[d[0]+(rnd()-.5)*.3,d[1]+(rnd()-.5)*.3,d[2]+(rnd()-.5)*.3],pal2.len*k*(0.75+rnd()*0.5),pal2.wid*k*(0.8+rnd()*0.4),pal2);
+  }
+}
+function quad(S,o,u,v,dens,pal,opt={}){
+  const nn=v3.norm(v3.cross(u,v));const area=v3.len(v3.cross(u,v));const n=Math.max(opt.min??2,cnt(area,dens));
+  const du=opt.dir||v3.norm(u);const k=opt.k||1;
+  for(let i=0;i<n;i++){const s=rnd(),t=rnd();if(opt.skip&&opt.skip(s,t))continue;
+    const p=[o[0]+u[0]*s+v[0]*t,o[1]+u[1]*s+v[1]*t,o[2]+u[2]*s+v[2]*t];const j=opt.dj??0.35;const pal2=opt.palFn?opt.palFn(s,t):pal;
+    S.pushV(opt.off?v3.add(p,v3.mul(nn,opt.off)):p,nn,[du[0]+(rnd()-.5)*j,du[1]+(rnd()-.5)*j,du[2]+(rnd()-.5)*j],pal2.len*k*(0.75+rnd()*0.5),pal2.wid*k*(0.8+rnd()*0.4),pal2);}
+}
+function Frame(x,y,z,ang){const c=Math.cos(ang),s=Math.sin(ang);return{P:l=>[x+c*l[0]+s*l[2],y+l[1],z-s*l[0]+c*l[2]],V:l=>[c*l[0]+s*l[2],l[1],-s*l[0]+c*l[2]]};}
+function fquad(S,F,o,u,v,dens,pal,opt){quad(S,F.P(o),F.V(u),F.V(v),dens,pal,opt);}
+function box(S,F,cx,cy,cz,w,h,d,dens,pal,opt={}){
+  const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2,y0=cy,y1=cy+h;const o={...opt,dir:opt.dir};
+  fquad(S,F,[x0,y0,z1],[w,0,0],[0,h,0],dens,pal,o);fquad(S,F,[x1,y0,z0],[-w,0,0],[0,h,0],dens,pal,o);
+  fquad(S,F,[x1,y0,z1],[0,0,-d],[0,h,0],dens,pal,o);fquad(S,F,[x0,y0,z0],[0,0,d],[0,h,0],dens,pal,o);
+  if(!opt.noTop)fquad(S,F,[x0,y1,z0],[w,0,0],[0,0,d],dens,opt.topPal||pal,{...o,dir:opt.topDir});
+}
+function disc(S,c,nrm,r0,r1,dens,pal,opt={}){
+  const[e1,e2]=perp(nrm);const n=Math.max(3,cnt(PI*(r1*r1-r0*r0),dens));const k=opt.k||1;
+  for(let i=0;i<n;i++){const an=rnd()*TAU,r=Math.sqrt(lerp(r0*r0,r1*r1,rnd()));const rad=v3.add(v3.mul(e1,Math.cos(an)),v3.mul(e2,Math.sin(an)));
+    const d=opt.radial?rad:v3.cross(nrm,rad);const pal2=opt.palFn?opt.palFn(r,an):pal;
+    S.pushV(v3.add(c,v3.mul(rad,r)),nrm,d,pal2.len*k*(0.75+rnd()*0.5),pal2.wid*k*(0.8+rnd()*0.4),pal2);}
+}
+
+// ---------------------------------------------------------------- lights & solid obstacles
+const LIGHTS=[[0,0,0,0]];          // index 0: toaster glow (animated)
+function addLight(p,w){if(LIGHTS.length<16){LIGHTS.push([p[0],p[1],p[2],w]);return true;}return false;}
+const OBST=[];   // {x,z,y0,ang,hx,hy,hz,type,jump}
+function solid(x,z,y0,ang,hx,hy,hz,type){OBST.push({x,z,y0,ang,hx,hy,hz,type,jump:false});}
+function windowLit(S,F,o,u,v,lit){const old=E.mat;if(lit)E.mat=1;fquad(S,F,o,u,v,lit?260:160,lit?PAL.winLit:PAL.dark,{off:0.04});E.mat=old;}
+
+// ================================================================ WORLD
+const SKY=new SB(60000),ST=new SB(1100000),DYN=new SB(30000),GR=new SB(GRASS_N);
+const TRAIL_N=220;const TR=new SB(TRAIL_N);
+const CUBES=[];
+
+function genSky(){
+  const S=SKY;E.mat=2;E.bone=0;E.anim=2;
+  const thS=Math.atan2(SUN[0],SUN[2]);
+  const V=[[thS+1.2,0.55,0.34,1],[thS+0.55,0.32,0.18,-1],[thS-1.4,0.6,0.32,-1],[thS+2.6,0.36,0.26,1],[thS-2.5,0.7,0.3,1],[thS+3.5,0.85,0.3,-1],[thS+0.1,1.1,0.26,1],[thS-0.6,0.42,0.2,1]];
+  const C={gold:hex('#ffd27a'),peach:hex('#f8b48c'),pink:hex('#f0a0b8'),lav:hex('#b4a6e2'),light:hex('#9cc4ee'),zen:hex('#5c8cd6'),cream:hex('#fff4e0'),rose:hex('#ffd0dc'),white:hex('#ffffff')};
+  const N=Math.round(46000*(IS_TOUCH?0.6:1));
+  const wrap=a=>{while(a>PI)a-=TAU;while(a<-PI)a+=TAU;return a;};
+  for(let i=0;i<N;i++){
+    const sp=-0.07+rnd()*1.07,ph=Math.asin(sp),th=rnd()*TAU-PI;
+    const cp=Math.cos(ph),sph=Math.sin(ph),ct=Math.cos(th),stt=Math.sin(th);
+    const d=[cp*stt,sph,cp*ct];const eT=[ct,0,-stt],eP=[-sph*stt,cp,-sph*ct];
+    let fx=1.0,fy=0.2*Math.sin(th*3+ph*5)+0.1*Math.sin(th*7-ph*3),ring=0;
+    for(const v of V){const dt=wrap(th-v[0])*cp,dp=ph-v[1],dist=Math.hypot(dt,dp)+1e-4,rr=v[2];const w=Math.exp(-(dist/rr)*(dist/rr)*1.1);
+      fx+=(-dp/dist)*v[3]*w*2.4-dt/dist*w*0.3;fy+=(dt/dist)*v[3]*w*2.4-dp/dist*w*0.3;ring=Math.max(ring,w*(0.5+0.5*Math.sin(dist/rr*11+v[3])));}
+    const fl=v3.norm(v3.add(v3.mul(eT,fx),v3.mul(eP,fy)));
+    const t=clamp(ph/(PI/2),0,1);const toSun=(1+v3.dot([d[0],0,d[2]].map((x,k)=>k===1?0:x),v3.norm([SUN[0],0,SUN[2]])))/2;
+    const hor=mixc(mixc(C.lav,C.pink,sst(0,0.5,toSun)),mixc(C.peach,C.gold,sst(0.85,1,toSun)),sst(0.4,0.9,toSun));
+    let col=t<0.35?mixc(hor,C.light,t/0.35):mixc(C.light,C.zen,(t-0.35)/0.65);
+    col=mixc(col,rnd()<0.35?C.white:(toSun>0.6?C.cream:C.rose),ring*0.7);
+    const as=Math.acos(clamp(v3.dot(d,SUN),-1,1));if(as<0.6)col=mixc(col,C.gold,Math.pow(1-as/0.6,2)*0.65);
+    const pal={hi:scl(col,1.04),lo:mixc(scl(col,0.82),C.lav,0.3),jit:0.1};
+    E.ha=0.55;E.la=0.02+rnd()*0.03;
+    S.pushV(d,v3.mul(d,-1),fl,0.024*SKY_R*(0.7+rnd()*0.6),0.0072*SKY_R*(0.8+rnd()*0.4),pal);
+  }
+  E.anim=0;E.ha=0;E.la=0;
+  const[mt,mp]=perp(SUN);
+  const ringC=[['#ffe6a0','#f8c070'],['#ffd0a0','#f0a070'],['#fff2c8','#f8d090'],['#ffc4b0','#f09080'],['#ffe4a0','#f0b860'],['#ffd8e0','#e8a0b0']];
+  [0.26,0.21,0.165,0.13,0.1,0.075].forEach((R,ri)=>{const pc=ringC[ri];const pal={hi:hex(pc[0]),lo:hex(pc[1]),jit:0.1};const bw=0.024;
+    for(let row=0;row<5;row++){const rr=R-bw/2+bw*row/4;const n=Math.round(TAU*rr/0.009);
+      for(let k=0;k<n;k++){const a=(k+rnd()*0.6)/n*TAU+row;const rad=v3.add(v3.mul(mt,Math.cos(a)),v3.mul(mp,Math.sin(a)));
+        const dd=v3.norm(v3.add(SUN,v3.mul(rad,rr+(rnd()-.5)*0.004)));S.pushV(dd,v3.mul(dd,-1),v3.cross(SUN,rad),0.011*SKY_R,0.0042*SKY_R,pal);}}});
+  const sunPal=P('#fffbe8','#ffe08a',0,0,0.08);
+  for(let k=0;k<1000;k++){const a=rnd()*TAU,r=Math.sqrt(rnd())*0.055;const rad=v3.add(v3.mul(mt,Math.cos(a)),v3.mul(mp,Math.sin(a)));
+    const dd=v3.norm(v3.add(SUN,v3.mul(rad,r)));S.pushV(dd,v3.mul(dd,-1),v3.cross(SUN,rad),0.008*SKY_R,0.003*SKY_R,sunPal);}
+  // the morning star and two late stars on the dark side
+  const sCore=P('#ffffff','#fff0c0',0,0,0.05),sRay=P('#fff4d0','#f0d0a0',0,0,0.08);
+  for(const [th,ph,sc] of [[Math.atan2(-SUN[0],-SUN[2])+0.3,0.5,1.0],[Math.atan2(-SUN[0],-SUN[2])-0.5,0.75,0.6],[Math.atan2(-SUN[0],-SUN[2])+1.1,0.9,0.5]]){
+    const d=[Math.cos(ph)*Math.sin(th),Math.sin(ph),Math.cos(ph)*Math.cos(th)];const[a1,a2]=perp(d);
+    for(let k=0;k<14;k++){const a=k/14*TAU;const rad=v3.add(v3.mul(a1,Math.cos(a)),v3.mul(a2,Math.sin(a)));const q=v3.norm(v3.add(d,v3.mul(rad,0.02*sc)));S.pushV(q,v3.mul(q,-1),rad,0.008*SKY_R*sc,0.0022*SKY_R,sRay);}
+    for(let k=0;k<30;k++){const q=v3.norm(v3.add(d,v3.mul(randUnit(),0.008*sc)));S.pushV(q,v3.mul(q,-1),a1,0.005*SKY_R*sc,0.0025*SKY_R,sCore);}}
+  E.mat=0;
+}
+
+function genFar(S){
+  // three silhouette layers: garden hedge, spruce forest, the Alps (pink alpenglow on the snow)
+  E.mat=0;E.bone=0;E.anim=0;E.sway=0;E.bend=0;
+  const L=[
+    {R:700,b:-170,h:-30,v:22,k:1.3,f:[13,29,61],pal:PAL.hedge,cov:2.0,sz:6},
+    {R:1080,b:-180,h:30,v:45,k:2.1,f:[9,41,140],pal:PAL.forest,cov:2.0,sz:10,saw:true},
+    {R:1650,b:-190,h:210,v:150,k:3.7,f:[3,7.3,17.1],pal:PAL.alps,cov:2.0,sz:16,snow:true}];
+  const meshes=[];
+  for(const ly of L){
+    const hf=a=>{let n=0.5*Math.sin(a*ly.f[0]+ly.k)+0.3*Math.sin(a*ly.f[1]+ly.k*2)+0.2*Math.sin(a*ly.f[2]+ly.k*3);
+      if(ly.saw){const s=(a*ly.f[2]/TAU*6)%1;n=0.45*Math.sin(a*ly.f[0]+ly.k)+0.25*Math.sin(a*ly.f[1])+0.55*(1-2*Math.abs(s-0.5));}
+      if(!ly.saw&&!ly.snow)n=0.6*Math.abs(Math.sin(a*ly.f[1]+ly.k))+0.4*Math.abs(Math.sin(a*ly.f[2]));
+      return ly.h+ly.v*n;};
+    const n=Math.round(TAU*ly.R*(ly.h+ly.v-ly.b)*ly.cov/(4*ly.sz*ly.sz*0.3)*(IS_TOUCH?0.6:1));
+    for(let i=0;i<n;i++){
+      const a=rnd()*TAU,H=hf(a),f=1-Math.pow(rnd(),1.6),y=ly.b+(H-ly.b)*f,R=ly.R+40*f-4;
+      const dh=(hf(a+0.002)-hf(a-0.002))/(0.004*ly.R);
+      const p=[R*Math.cos(a),y,R*Math.sin(a)];const inward=[-Math.cos(a),0,-Math.sin(a)],tang=[-Math.sin(a),0,Math.cos(a)];
+      const nn=v3.norm(v3.add(v3.add(inward,[0,0.55+0.3*f,0]),v3.mul(tang,-dh*0.6)));
+      const dir=ly.saw?v3.norm([0,1,0].map((x,k)=>x+tang[k]*(rnd()-.5)*0.6)):v3.norm(v3.add(tang,[0,dh*1.4+(rnd()-.5)*0.8,0]));
+      let pal=ly.pal;if(ly.snow&&f>0.6+0.12*Math.sin(a*23))pal=PAL.snow;
+      S.pushV(p,nn,dir,ly.sz*(0.7+rnd()*0.6),ly.sz*0.3*(0.8+rnd()*0.4),pal,0.16);
+    }
+    const segs=900,pos=[],nor=[],col=[],idx=[];const c0=mixc(ly.pal.lo,ly.pal.hi,0.3);
+    for(let i=0;i<=segs;i++){const a=i/segs*TAU,H=hf(a);pos.push(ly.R*Math.cos(a),ly.b-60,ly.R*Math.sin(a),(ly.R+40)*Math.cos(a),H-4,(ly.R+40)*Math.sin(a));
+      const nn=v3.norm([-Math.cos(a),0.6,-Math.sin(a)]);nor.push(...nn,...nn);col.push(...c0,...c0);if(i<segs){const b=i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2);}}
+    meshes.push({pos,nor,col,idx});
+  }
+  return meshes;
+}
+
+function groundPal(x,z,r,nn){
+  // returns [palette, dir]
+  if(1-nn[1]>0.3){
+    if(r>334)return[PAL.edge,[0,-1,0]];
+    if(Math.hypot(x-BOWL[0],z-BOWL[1])<BR+10){const band=Math.abs(terrainH(x,z)-9)<1.4;return[band?PAL.bowlBand:PAL.bowl,[-(z-BOWL[1]),0,x-BOWL[0]]];}
+  }
+  if(r>345)return[PAL.meadow,[Math.cos(x*0.05),0.3,Math.sin(z*0.05)]];
+  if(r<66){
+    const dy=Math.hypot(x-YOLK[0],z-YOLK[1]),a=Math.atan2(z-YOLK[1],x-YOLK[0]);
+    const tan=[-(z-YOLK[1]),0,x-YOLK[0]];
+    if(dy<11.5)return[PAL.yolk,tan];
+    const er=24+3*Math.sin(a*5)+2*Math.sin(a*3+1);
+    if(dy<er-1.6)return[PAL.white,v3.add(tan,[(x-YOLK[0])*0.4,0,(z-YOLK[1])*0.4])];
+    if(dy<er)return[PAL.lace,[x-YOLK[0],0,z-YOLK[1]]];
+    // bacon strips
+    for(const b of [[28,-26],[35,-18]]){const u=x-b[0],w=z-b[1]-2.5*Math.sin(u*0.5);if(Math.abs(u)<12&&Math.abs(w)<1.8)return[Math.abs(w)<0.6?PAL.fat:PAL.bacon,[1,0,0]];}
+    if(r>57&&r<63.5){const ang=Math.atan2(z,x);const pat=Math.sin(ang*48)*Math.sin((r-60)*1.4+ang*12);if(r<58.3||r>62.2||pat>0.35)return[PAL.blue,[-z,0,x]];}
+    return[PAL.porc,[-z,0,x]];
+  }
+  const ri=roadInfo(x,z);if(ri[0]<2.4)return[PAL.road,[ri[1],0,ri[2]]];
+  if(inCress(x,z))return[PAL.card,[1,0,0]];
+  if(Math.hypot(x+70,z+200)<44)return[PAL.napkin,[Math.cos(x*0.22),0,Math.sin(z*0.1)]];
+  if(Math.hypot(x-150,z+165)<36)return[PAL.sugar,[Math.cos(x*0.1+z*0.05),0,Math.sin(z*0.1)]];
+  // wooden planks along x, with knots that swirl the grain
+  const pl=Math.floor((z-118)/24),fz=((z-118)%24+24)%24;
+  if(fz<0.9||fz>23.1)return[PAL.gap,[1,0,0]];
+  let dir=[1,0,0.18*Math.sin(x*0.05+pl*1.7)];let pal=(pl&1)?PAL.woodA:PAL.woodB;
+  for(const k of KNOTS){const dx=x-k[0],dz=z-k[1],d=Math.hypot(dx,dz);
+    if(d<k[2]*2.6){const w=1-d/(k[2]*2.6);dir=v3.add(v3.mul(dir,1-w),v3.mul([-dz/d,0,dx/d],w*1.4));if(d<k[2]*0.9)pal=PAL.knot;}}
+  return[pal,dir];
+}
+
+function genGround(S){
+  E.mat=0;E.bone=0;E.anim=0;E.sway=0;E.bend=0;
+  const zones=[[0,130,2.0],[130,350,0.9],[350,700,0.06]];
+  for(const[r0,r1,dens]of zones){
+    const n=Math.round(PI*(r1*r1-r0*r0)*dens*DENS),k=Math.sqrt(1.45/dens)*1.05;
+    for(let i=0;i<n;i++){
+      const r=Math.sqrt(r0*r0+rnd()*(r1*r1-r0*r0)),a=rnd()*TAU,x=r*Math.cos(a),z=r*Math.sin(a);
+      const extra0=0;
+      const nn0=tNormal(x,z);const extra=Math.floor((1/Math.max(nn0[1],0.12)-1)*1.3+rnd());
+      for(let e=0;e<=extra;e++){
+        const ox=e?x+(rnd()-.5)*1.6*k:x,oz=e?z+(rnd()-.5)*1.6*k:z;
+        if(inGroove(ox,oz)&&terrainH(ox,oz)<GROOVEY+0.1)continue;
+        if(Math.hypot(ox-BOWL[0],oz-BOWL[1])<BR-1)continue;
+        if(Math.hypot(ox-COFFEE[0],oz-COFFEE[1])<COFR-0.5)continue;
+        const h=terrainH(ox,oz),nn=e?tNormal(ox,oz):nn0,rr=Math.hypot(ox,oz);
+        const[pal,dir]=groundPal(ox,oz,rr,nn);
+        S.pushV([ox,h+0.03,oz],nn,dir,pal.len*k*(0.75+rnd()*0.5),pal.wid*k*(0.8+rnd()*0.4),pal);
+      }
+    }
+  }
+}
+
+function genPlate(S){
+  // toast soldiers on the plate, steam-free side dishes
+  E.mat=0;
+  for(let i=0;i<3;i++){const x=-30+i*5,z=-28+i*2,y=terrainH(x,z);const F=Frame(x,y,z,0.5+i*0.15);
+    box(S,F,0,0,0,3.2,2.4,13,40,PAL.toast,{topPal:PAL.toast});
+    fquad(S,F,[-1.62,0,-6.5],[0,0,13],[0,2.4,0],60,PAL.toastCrust,{off:0.03});fquad(S,F,[1.62,0,6.5],[0,0,-13],[0,2.4,0],60,PAL.toastCrust,{off:0.03});}
+  // yolk glint strokes (glossy)
+  E.mat=1;for(let i=0;i<120;i++){const a=rnd()*TAU,r=rnd()*4;const x=YOLK[0]-3+r*Math.cos(a),z=YOLK[1]-2+r*Math.sin(a)*0.6;S.pushV([x,terrainH(x,z)+0.08,z],tNormal(x,z),[1,0,0.5],0.35,0.1,P('#fff6c8','#ffe080',0,0,0.05));}
+  E.mat=0;
+}
+
+function genCress(S){
+  E.mat=0;E.anim=1;
+  for(const w of CRESS){
+    const F=Frame(w[0],0,w[1],0);const W=w[2]*2,D=w[2]*1.24;
+    box(S,F,0,-0.3,0,W,2.6,D,10,PAL.card,{noTop:true});
+    const n=Math.round(W*D*5.5*DENS);
+    for(let i=0;i<n;i++){const x=w[0]+(rnd()-.5)*(W-1),z=w[1]+(rnd()-.5)*(D-1);
+      const hh=1.6+rnd()*1.4;E.sway=0.7;
+      S.pushV([x,2.3+hh*0.5,z],[rnd()-.5,0.2,rnd()-.5],[(rnd()-.5)*0.4,1,(rnd()-.5)*0.4],hh*0.5,0.05,PAL.cress);
+      if(rnd()<0.8){E.sway=1;E.bend=0.4;const a=rnd()*TAU;S.pushV([x+Math.cos(a)*0.08,2.3+hh+0.02,z+Math.sin(a)*0.08],[0,1,0],[Math.cos(a),0.2,Math.sin(a)],0.16,0.1,PAL.cressLeaf);
+        S.pushV([x-Math.cos(a)*0.08,2.3+hh+0.02,z-Math.sin(a)*0.08],[0,1,0],[-Math.cos(a),0.2,-Math.sin(a)],0.16,0.1,PAL.cressLeaf);E.bend=0;}}
+    solid(w[0],w[1],-0.3,0,W/2,1.45,D/2,'cress');
+  }
+  E.anim=0;E.sway=0;
+}
+
+function broccoli(S,x,z,s){
+  const y0=terrainH(x,z)-0.2;E.mat=0;
+  seg(S,[x,y0,z],[x,y0+4*s,z],0.9*s,0.7*s,30,PAL.stalk,{});
+  E.anim=1;E.sway=0.2;
+  for(let k=0;k<7;k++){const a=k/7*TAU+rnd(),r=(k===0?0:1.6)*s;
+    ellip(S,[x+Math.cos(a)*r,y0+(k===0?6.2:5.2)*s,z+Math.sin(a)*r],[1.8*s,1.5*s,1.8*s],null,55,PAL.broc,{k:1.3,dirFn:(u)=>[u[0],u[1]+0.5,u[2]]});
+    if(k)seg(S,[x,y0+3.6*s,z],[x+Math.cos(a)*r,y0+4.6*s,z+Math.sin(a)*r],0.35*s,0.3*s,40,PAL.stalk,{});}
+  E.anim=0;E.sway=0;solid(x,z,y0,0,1.0*s,3*s,1.0*s,'broc');
+}
+function chives(S,x,z){
+  E.mat=0;E.anim=1;const y0=terrainH(x,z);
+  for(let i=0;i<Math.round(60*DENS)+10;i++){const a=rnd()*TAU,r=Math.sqrt(rnd())*2.2;const hh=5+rnd()*5;const lean=[Math.cos(a)*0.15,1,Math.sin(a)*0.15];
+    for(let s=0;s<3;s++){E.sway=(s+1)/3;const t=(s+0.5)/3;S.pushV([x+Math.cos(a)*r+lean[0]*hh*t,y0+hh*t,z+Math.sin(a)*r+lean[2]*hh*t],[Math.cos(a+1),0,Math.sin(a+1)],lean,hh/6,0.11,PAL.chive);}}
+  E.anim=0;E.sway=0;
+}
+function strawberry(S,x,z,s){
+  const y0=terrainH(x,z);E.mat=0;
+  ellip(S,[x,y0+2.6*s,z],[2.4*s,2.8*s,2.4*s],null,60,PAL.straw,{dirFn:u=>[0,1,0],palFn:()=>rnd()<0.12?PAL.seed:PAL.straw});
+  for(let k=0;k<7;k++){const a=k/7*TAU;E.bend=-0.6;S.pushV([x+Math.cos(a)*1.0*s,y0+5.3*s,z+Math.sin(a)*1.0*s],[Math.cos(a)*0.4,1,Math.sin(a)*0.4],[Math.cos(a),-0.3,Math.sin(a)],1.1*s,0.4*s,PAL.leaf);}
+  E.bend=0;seg(S,[x,y0+5.2*s,z],[x+0.3,y0+6.6*s,z],0.15,0.1,80,PAL.leaf,{min:4});
+  solid(x,z,y0,0,2*s,2.7*s,2*s,'fruit');
+}
+function grapes(S,x,z){
+  const y0=terrainH(x,z);E.mat=0;
+  for(let i=0;i<9;i++){const a=i*2.4,r=i?1.6:0;ellip(S,[x+Math.cos(a)*r,y0+1.1+(i>5?1.5:0),z+Math.sin(a)*r],[1.1,1.15,1.1],null,70,PAL.grape,{dirFn:u=>[-u[2],0,u[0]]});}
+  solid(x,z,y0,0,2.4,1.6,2.4,'fruit');
+}
+function orangeHalf(S,x,z){
+  const y0=terrainH(x,z);E.mat=0;
+  ellip(S,[x,y0,z],[4,3.4,4],null,30,PAL.orange,{filter:u=>u[1]>0});
+  disc(S,[x,y0+0.05,z],[0,1,0],0,4,0,PAL.orange);
+  solid(x,z,y0,0,3.2,1.7,3.2,'fruit');
+}
+
+function house(S,x,z,ang,w,d,h,wall,roof,litN){
+  const y0=Math.min(terrainH(x-w/2,z-d/2),terrainH(x+w/2,z+d/2),terrainH(x,z))-0.3;
+  const F=Frame(x,y0,z,ang);E.mat=0;E.anim=0;
+  box(S,F,0,0,0,w,h+0.3,d,22,wall,{noTop:true});
+  const rh=h*0.5,ov=0.35;
+  fquad(S,F,[-w/2-ov,h+0.3-0.15,-d/2-ov],[0,rh+0.15,d/2+ov],[w+2*ov,0,0],24,roof,{dir:[0,-1,0]});
+  fquad(S,F,[-w/2-ov,h+0.3-0.15,d/2+ov],[w+2*ov,0,0],[0,rh+0.15,-d/2-ov],24,roof,{dir:[0,-1,0]});
+  for(const sx of[-1,1])fquad(S,F,[sx*w/2,h+0.3,-d/2],[0,0,d],[0,rh,0],22,wall,{skip:(s,t)=>Math.abs(s-0.5)*2>1-t});
+  // sugar-cube seams (cubes of 1.6 stacked)
+  for(let yy=1.6;yy<h;yy+=1.6)fquad(S,F,[-w/2,yy,d/2],[w,0,0],[0,0.08,0],30,P('#d8d8f0','#9898c0',0.3,0.03),{off:0.02,min:4});
+  const lit=[];const nw=Math.max(1,Math.floor(w/2.4));
+  for(let i=0;i<nw;i++){const wx=-w/2+(i+0.5)*w/nw;const isLit=i<litN;windowLit(S,F,[wx-0.4,h*0.45,d/2],[0.8,0,0],[0,0.9,0],isLit);if(isLit)lit.push(F.P([wx,h*0.5,d/2+0.8]));}
+  fquad(S,F,[-w/2+0.3,0.3,d/2],[0.8,0,0],[0,1.6,0],80,PAL.dark,{off:0.03});
+  OBST.push({x,z,y0,ang,hx:w/2,hy:(h+rh)/2,hz:d/2,type:'house',jump:false});
+  return lit;
+}
+
+function genVillage(S){
+  // salt shaker "church" with a pepper-mill steeple
+  {const[x,z]=SALT,y0=terrainH(x,z)-0.3;E.mat=0;
+   seg(S,[x,y0,z],[x,y0+15,z],4.2,4.0,22,PAL.glass,{around:true,palFn:(t)=>t<0.85?(rnd()<0.25?PAL.salt:PAL.glass):PAL.glass});
+   seg(S,[x,y0+15,z],[x,y0+18.5,z],4.1,3.2,24,PAL.chrome,{around:true});
+   disc(S,[x,y0+18.5,z],[0,1,0],0,3.2,24,PAL.chrome,{palFn:(r,a)=>(Math.sin(a*6)>0.7&&r>1&&r<2.5)?PAL.dark:PAL.chrome});
+   const px=x+8,pz=z-3,py=terrainH(px,pz)-0.3;const prof=[[0,3.2],[4,2.6],[9,3.0],[16,2.2],[22,2.6],[26,1.8],[28,0.6]];
+   for(let i=0;i<prof.length-1;i++)seg(S,[px,py+prof[i][0],pz],[px,py+prof[i+1][0],pz],prof[i][1],prof[i+1][1],22,i===prof.length-2?PAL.chrome:PAL.pepper,{around:true});
+   ellip(S,[px,py+29,pz],[0.9,1.1,0.9],null,60,PAL.chrome);
+   const wp=[px,py+18,pz+2.45];E.mat=1;disc(S,wp,[0,0,1],0,0.8,300,PAL.winLit);E.mat=0;addLight(v3.add(wp,[0,0,1.2]),1.2);
+   solid(x,z,y0,0,4,9.5,4,'salt');solid(px,pz,py,0,3,14,3,'pepper');}
+  const houses=[];let tries=0,litBudget=6;
+  const roofs=[PAL.knaeck,PAL.choc,PAL.wafer];
+  while(houses.length<14&&tries++<700){
+    const a=rnd()*TAU,r=9+rnd()*38;const x=VIL[0]+r*Math.cos(a),z=VIL[1]+r*Math.sin(a)*0.8;
+    if(roadInfo(x,z)[0]<6||Math.hypot(x-SALT[0],z-SALT[1])<16||Math.abs(z-RZ(x))<20||houses.some(h=>Math.hypot(h[0]-x,h[1]-z)<10))continue;
+    houses.push([x,z]);const n=1+Math.floor(rnd()*3);
+    const lit=house(S,x,z,Math.atan2(VIL[0]-x,VIL[1]-z)+(rnd()-.5)*0.3,1.6*(2+Math.floor(rnd()*3)),1.6*(2+Math.floor(rnd()*2)),1.6*n+1.6,PAL.sugarWall,roofs[Math.floor(rnd()*3)],litBudget>0&&rnd()<0.7?1:0);
+    for(const L of lit)if(litBudget>0&&addLight(L,1.2))litBudget--;
+  }
+  // tea lights
+  for(const[x,z]of[[-136,37],[-160,22],[-150,92]]){const y=terrainH(x,z);E.mat=0;
+    seg(S,[x,y,z],[x,y+1.6,z],2.0,2.0,40,PAL.chrome,{around:true});disc(S,[x,y+1.5,z],[0,1,0],0,1.85,40,P('#fff8f0','#d0c0d0',0.2,0.08));
+    seg(S,[x,y+1.5,z],[x,y+1.9,z],0.06,0.05,400,PAL.dark,{min:4});E.mat=1;ellip(S,[x,y+2.4,z],[0.22,0.5,0.22],null,500,PAL.flame,{dir:[0,1,0]});E.mat=0;addLight([x,y+2.4,z],1.3);
+    solid(x,z,y,0,2,0.8,2,'tealight');}
+}
+
+function genToaster(S){
+  const[x,z]=TOASTER,y0=terrainH(x,z)-0.2;const ang=Math.atan2(-x,-z);const F=Frame(x,y0,z,ang);E.mat=0;
+  box(S,F,0,0,0,11,13,20,16,PAL.chrome,{topDir:[0,0,1]});
+  fquad(S,F,[-5.5,0,10],[11,0,0],[0,1.2,0],40,PAL.dark,{off:0.04});
+  box(S,F,0,4,-10.6,2.4,1.2,1.6,60,PAL.dark);           // lever
+  E.mat=1;for(const sx of[-2.2,2.2])fquad(S,F,[sx-0.7,13.02,-8],[1.4,0,0],[0,0,16],70,PAL.slot,{dir:[0,0,1]});E.mat=0;
+  for(const sx of[-2.2,2.2])addLight(F.P([sx,14.5,0]),0.9);
+  solid(x,z,y0,ang,5.5,6.5,10,'toaster');
+  // toast slices (dynamic bone 12)
+  DM=1;E.bone=12;
+  for(const sx of[-2.2,2.2]){const G=Frame(sx,0,0,0);
+    box(DYN,G,0,0,0,1.0,10,14,30,PAL.toast,{topPal:PAL.toastCrust});}
+  E.bone=0;DM=DENS;
+  return{F,ang,base:[x,y0,z]};
+}
+
+function genButter(S){
+  const[x,z]=BUTTER,y0=terrainH(x,z)-0.2;const ang=Math.atan2(-x,-z);const F=Frame(x,y0,z,ang);E.mat=0;
+  box(S,F,0,-0.1,0,12,1.2,9,16,PAL.chrome);                       // butter dish
+  box(S,F,0,1.0,0,9,5,6,22,PAL.butter,{topDir:[1,0,0.3]});         // the butter block — someone lives inside
+  seg(S,F.P([2,6.8,0]),F.P([2.6,2.0,0.4]),0.12,0.1,200,PAL.chrome,{min:10});
+  quad(S,F.P([1.6,8.5,-0.05]),F.V([0.8,0,0]),F.V([0,-2.0,0]),120,PAL.chrome);
+  windowLit(S,F,[-3,2.6,3.02],[1.2,0,0],[0,1.3,0],true);windowLit(S,F,[1,2.6,3.02],[1.2,0,0],[0,1.3,0],true);
+  addLight(F.P([-2.4,3.2,4.3]),1.1);addLight(F.P([1.6,3.2,4.3]),1.1);
+  fquad(S,F,[-0.5,1.1,3.02],[1.0,0,0],[0,1.8,0],100,PAL.dark,{off:0.03});
+  solid(x,z,y0,ang,6,3,4.5,'butter');
+}
+
+function genMug(S){
+  const[x,z]=MUG,y0=terrainH(x,z)-0.2;E.mat=0;
+  seg(S,[x,y0,z],[x,y0+22,z],MUGR,MUGR*1.05,14,PAL.mug,{around:true,palFn:(t,a)=>(Math.sin(a*9)*Math.sin(t*20)>0.72?PAL.dot:PAL.mug)});
+  disc(S,[x,y0+22,z],[0,1,0],MUGR*0.92,MUGR*1.05,20,PAL.mug);
+  E.mat=3;E.anim=2;for(let i=0;i<Math.round(500*DENS)+100;i++){const a=rnd()*TAU,r=Math.sqrt(rnd())*MUGR*0.92;E.ha=0.05;E.la=0.05;
+    S.pushV([x+r*Math.cos(a),y0+20.6,z+r*Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)],0.7,0.13,PAL.coffee);}
+  E.mat=0;E.anim=0;
+  // handle (torus from segments), facing the plate
+  const ha=Math.atan2(-z,-x)+0.9;const hc=[x+Math.cos(ha)*(MUGR+3),y0+11,z+Math.sin(ha)*(MUGR+3)];const tu=[Math.cos(ha),0,Math.sin(ha)];
+  let prev=null;for(let i=0;i<=14;i++){const b=-PI/2+i/14*PI;const p=v3.add(hc,v3.add(v3.mul(tu,Math.cos(b)*4.5),[0,Math.sin(b)*6,0]));if(prev)seg(S,prev,p,1.1,1.1,20,PAL.mug,{});prev=p;}
+  // steam — swirling strokes flowing upward
+  E.anim=2;E.mat=0;
+  for(let i=0;i<Math.round(1600*DENS)+300;i++){const t=rnd(),a=t*14+rnd()*0.8+(i%3)*2.1,r=2+t*6;const p=[x+Math.cos(a)*r,y0+23+t*28,z+Math.sin(a)*r];
+    E.ha=0.6;E.la=0.08+rnd()*0.06;S.pushV(p,[Math.cos(a),0.2,Math.sin(a)],[-Math.sin(a)*0.7,1,Math.cos(a)*0.7],PAL.steam.len*(1+t),PAL.steam.wid*(1+t*0.8),PAL.steam);}
+  E.anim=0;
+  solid(x,z,y0,0,MUGR*0.9,11,MUGR*0.9,'mug');
+}
+
+function genCupcake(S){
+  const[x,z]=CUPCAKE,y0=terrainH(x,z);E.mat=0;
+  seg(S,[x,y0,z],[x,y0+6,z],5.0,6.2,22,PAL.cup,{palFn:(t,a)=>Math.sin(a*14)>0?PAL.cup:P('#ffffff','#a0b0d0',0.3,0.1)});
+  for(let k=0;k<5;k++){const r=6.2-k*1.25;seg(S,[x,y0+6+k*1.6,z],[x,y0+7.6+k*1.6,z],r,Math.max(0.3,r-1.25),26,PAL.frost,{around:true});}
+  for(let i=0;i<60;i++){const a=rnd()*TAU,t=rnd()*0.9,r=6.2-t*6;S.pushV([x+Math.cos(a)*r,y0+6.5+t*8,z+Math.sin(a)*r],[Math.cos(a),0.5,Math.sin(a)],randUnit(),0.3,0.08,SPRINK[i%6]);}
+  seg(S,[x,y0+13,z],[x,y0+19,z],0.45,0.45,60,PAL.candle,{palFn:(t)=>Math.sin(t*30)>0?PAL.candle:P('#7ad0f0','#2a6a9a',0.12,0.05)});
+  E.mat=1;ellip(S,[x,y0+20,z],[0.35,0.8,0.35],null,600,PAL.flame,{dir:[0,1,0]});E.mat=0;addLight([x,y0+20,z],1.6);
+  solid(x,z,y0,0,5.5,7,5.5,'cupcake');
+}
+
+function genMilk(S){
+  // groove of milk
+  E.mat=3;E.anim=2;E.bone=0;
+  for(let x=-258;x<BOWL[0]-BR-6;x+=0.6){const drz=RZ(x+0.5)-RZ(x-0.5);const n=cnt(12,2.2);
+    for(let i=0;i<n;i++){const xx=x+rnd()*0.6,zz=RZ(xx)+(rnd()-.5)*11;if(terrainH(xx,zz)>GROOVEY-0.05)continue;E.ha=0.35;E.la=0.05+rnd()*0.05;
+      S.pushV([xx,GROOVEY+0.03,zz],[0,1,0],[1,0,drz+(rnd()-.5)*0.2].map(v=>-v),PAL.milk.len*(0.7+rnd()*0.6),PAL.milk.wid*(0.8+rnd()*0.5),PAL.milk);}}
+  // milk in the bowl, with floating cornflakes
+  E.anim=2;
+  for(let i=0;i<Math.round(PI*(BR-1)*(BR-1)*2.2*DENS);i++){const a=rnd()*TAU,r=Math.sqrt(rnd())*(BR-1.2);const x=BOWL[0]+r*Math.cos(a),z=BOWL[1]+r*Math.sin(a);
+    E.ha=0.12;E.la=0.03;S.pushV([x,MILKY+0.03,z],[0,1,0],[-Math.sin(a),0,Math.cos(a)],PAL.milk.len,PAL.milk.wid,PAL.milk);}
+  E.mat=0;E.anim=1;
+  for(let f=0;f<Math.round(160*DENS)+40;f++){const a=rnd()*TAU,r=Math.sqrt(rnd())*(BR-4);const cx=BOWL[0]+r*Math.cos(a),cz=BOWL[1]+r*Math.sin(a);const fr=1.2+rnd()*1.4;
+    const nn=v3.norm([(rnd()-.5)*0.6,1,(rnd()-.5)*0.6]);E.sway=0.3;E.bend=0.5;disc(S,[cx,MILKY+0.35,cz],nn,0,fr,22,PAL.flake);E.bend=0;}
+  E.anim=0;E.sway=0;
+  // coffee puddle
+  E.mat=3;E.anim=2;
+  for(let i=0;i<Math.round(PI*COFR*COFR*2*DENS);i++){const a=rnd()*TAU,r=Math.sqrt(rnd())*(COFR-0.6);E.ha=0.08;E.la=0.03;
+    S.pushV([COFFEE[0]+r*Math.cos(a),COFY,COFFEE[1]+r*Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)],PAL.coffee.len,PAL.coffee.wid,PAL.coffee);}
+  // milk overflowing the bowl rim → milkfall into the groove
+  E.mat=0;E.anim=2;
+  for(let i=0;i<Math.round(4500*DENS)+600;i++){const z=BOWL[1]+(rnd()-.5)*7,db=BR-1.5+rnd()*13;const x=BOWL[0]-Math.sqrt(Math.max(0,db*db-(z-BOWL[1])**2));
+    const y=Math.max(terrainH(x,z),GROOVEY)+0.12;const nn=tNormal(x,z);E.ha=0.45;E.la=0.6+rnd()*0.5;
+    S.pushV([x,y,z],nn,[-nn[0],-(nn[0]*nn[0]+nn[2]*nn[2])/Math.max(nn[1],0.2)-0.3,-nn[2]],PAL.fall.len*(0.7+rnd()*0.6),PAL.fall.wid,PAL.fall);}
+  for(let i=0;i<Math.round(1600*DENS);i++){const z=BOWL[1]+(rnd()-.5)*10,x=BOWL[0]-BR-9-rnd()*7;E.ha=0.2;E.la=0.3+rnd()*0.3;const d=randUnit();
+    S.pushV([x,GROOVEY+rnd()*1.2,z],randUnit(),[d[0]-0.6,Math.abs(d[1]),d[2]],PAL.foam.len*(0.6+rnd()*0.8),PAL.foam.wid,PAL.foam);}
+  E.anim=0;
+  // spoon bridge across the groove (x = -150)
+  const bx=-150,bz=RZ(bx);
+  const sp=(a,b,w)=>quad(S,[bx-w,0.32,a],[2*w,0,0],[0,0,b-a],40,PAL.chrome,{dir:[0,0,1]});
+  sp(bz-15,bz+6,2.2);ellip(S,[bx,0.1,bz+11],[4.2,0.6,6],null,40,PAL.chrome,{filter:u=>u[1]>-0.2});
+  OBST.push({x:bx,z:bz-4.5,y0:0.32-0.5,ang:0,hx:2.4,hy:0.25,hz:10.5,type:'spoon',jump:false,platform:true});
+  OBST.push({x:bx,z:bz+11,y0:0.6-0.5,ang:0,hx:4.2,hy:0.25,hz:6,type:'spoon',jump:false,platform:true});
+}
+
+function genNapkinSugar(S){
+  // napkin edge drape + sugar crystals sparkle
+  E.mat=1;for(let i=0;i<Math.round(500*DENS);i++){const a=rnd()*TAU,r=Math.sqrt(rnd())*33;const x=150+r*Math.cos(a),z=-165+r*Math.sin(a);
+    S.pushV([x,terrainH(x,z)+0.1,z],randUnit(),randUnit(),0.12,0.06,P('#ffffff','#e8e8ff',0,0,0.02));}E.mat=0;
+}
+
+function genObstacles(S){
+  [20,65,112,158,203,248,295,338].forEach((deg,i)=>{
+    const a=deg*PI/180,x=60*Math.cos(a),z=60*Math.sin(a),y0=terrainH(x,z);const F=Frame(x,y0,z,-a);
+    const type=['zahnstocher','kruste','salzstange'][i%3];E.mat=0;
+    if(type==='zahnstocher'){
+      for(const lx of[-2.4,0,2.4])seg(S,F.P([lx,-0.2,0]),F.P([lx,1.05,0]),0.07,0.04,160,PAL.pick,{min:8});
+      for(const ly of[0.5,0.9])seg(S,F.P([-2.7,ly,0]),F.P([2.7,ly,0]),0.05,0.05,180,PAL.pick,{min:10});
+      OBST.push({x,z,y0,ang:-a,hx:2.5,hy:0.475,hz:0.12,type,jump:true});
+    }else if(type==='kruste'){
+      box(S,F,0,-0.3,0,5,1.1,0.6,70,PAL.crust,{topPal:P('#f4dcb0','#9a8070',0.2,0.08)});
+      OBST.push({x,z,y0,ang:-a,hx:2.5,hy:0.4,hz:0.3,type,jump:true});
+    }else{
+      seg(S,F.P([-2.6,0.3,0]),F.P([2.6,0.32,0.1]),0.3,0.3,90,PAL.pretzel,{palFn:()=>rnd()<0.12?PAL.salt:PAL.pretzel});
+      OBST.push({x,z,y0,ang:-a,hx:2.6,hy:0.3,hz:0.3,type,jump:true});
+    }
+  });
+}
+
+function genGarden(S){
+  const B=[[-80,-40,1.2],[-96,-30,0.9],[40,92,1.3],[-118,70,1.0],[-195,10,1.2],[140,-20,1.1],[75,-90,0.9],[-15,-150,1.0],[190,-80,1.2],[-260,40,1.1],[120,70,1.3],[-5,82,1.0],[230,-30,1.0],[-200,-120,1.2]];
+  for(const b of B)broccoli(S,...b);
+  for(const c of [[-60,-70],[-72,-62],[30,-80],[-180,90],[200,40],[-110,-150],[100,140],[-250,-80]])chives(S,...c);
+  strawberry(S,-100,-60,1.0);strawberry(S,175,-5,1.2);strawberry(S,-30,140,0.9);strawberry(S,220,-120,1.1);
+  grapes(S,-120,-110);grapes(S,130,-110);grapes(S,60,140);orangeHalf(S,-200,-170);orangeHalf(S,180,190);
+}
+
+function genCrumbs(){
+  const S=GR;E.mat=5;E.bone=0;E.anim=0;E.sway=0;E.bend=0;
+  for(let i=0;i<GRASS_N;i++){const u=rnd();let pal,len,wid,up=false;
+    if(u<0.08){pal=SPRINK[Math.floor(rnd()*6)];len=0.1;wid=0.028;}
+    else if(u<0.2){pal=CRUMB[2];len=0.06;wid=0.035;}               // sesame
+    else{pal=CRUMB[Math.floor(rnd()*2)];len=0.035+rnd()*0.08;wid=0.025+rnd()*0.035;up=rnd()<0.3;}
+    const an=rnd()*TAU;const n=up?randUnit():[(rnd()-.5)*0.4,1,(rnd()-.5)*0.4];
+    S.push((rnd()-.5)*GRASS_T,up?len*0.8:0.03,(rnd()-.5)*GRASS_T,n[0],Math.abs(n[1])+0.2,n[2],Math.cos(an),0,Math.sin(an),len,wid,pal);}
+  E.mat=0;
+}
+
+function genTrailInit(){E.mat=0;E.bone=0;E.anim=0;E.sway=0;E.bend=0;for(let i=0;i<TRAIL_N;i++)TR.push(0,-500,0,0,1,0,1,0,0,0.001,0.001,PAL.slime);}
+
+// ---------- Gerda the snail and Gustav the gummy bear (bone-skinned strokes)
+// bones: 1 foot 2 neck/head 3,4 eye stalks 5 shell 6 bear body 7 bear head 8 left arm 9 right arm 10 toothpick 11 flag 12 toast 13..32 sugar cubes 33 root
+function genRider(){
+  DM=1;const S=DYN;E.mat=0;E.anim=0;const D=220;
+  E.bone=1; // foot: a long soft slug body
+  ellip(S,[0,0.34,0.1],[0.6,0.4,1.9],null,D*1.1,PAL.foot,{dir:[0,0,1]});
+  ellip(S,[0,0.08,0.1],[0.72,0.12,2.0],null,D*0.8,PAL.foot,{dir:[0,0,1]});
+  E.bone=2; // neck & head
+  seg(S,[0,0,0],[0,0.6,0.22],0.36,0.3,D,PAL.foot);
+  ellip(S,[0,0.66,0.3],[0.32,0.27,0.36],null,D*1.3,PAL.foot);
+  quad(S,[-0.14,0.55,0.64],[0.28,0,0],[0,0.035,0.0],900,PAL.dark,{min:8});         // smile
+  for(const sx of[-1,1])seg(S,[sx*0.18,0.48,0.55],[sx*0.32,0.38,0.82],0.04,0.03,D*3,PAL.foot,{min:6});  // feelers
+  for(const[b,sx]of[[3,-1],[4,1]]){E.bone=b;
+    seg(S,[0,0,0],[0,0.7,0],0.065,0.05,D*2.5,PAL.foot,{min:12});
+    ellip(S,[0,0.78,0],[0.13,0.13,0.13],null,D*4,PAL.eye);
+    disc(S,[0,0.8,0.12],[0,0.1,1],0,0.065,D*8,PAL.pupil);}
+  E.bone=5; // the shell: a painted spiral
+  ellip(S,[0,0.78,0],[0.82,0.95,1.02],null,D*1.6,PAL.shellA,{
+    dirFn:u=>v3.cross([1,0,0],[0,u[1],u[2]]),
+    palFn:u=>{const th=Math.atan2(u[1],u[2]),rho=Math.hypot(u[1],u[2]);const s=((th/TAU-2.2*rho)%1+1)%1;return s<0.32?PAL.shellB:PAL.shellA;}});
+  E.bone=6; // gummy bear body
+  ellip(S,[0,0.38,0],[0.34,0.42,0.3],null,D*1.5,PAL.gummy);
+  ellip(S,[0,0.3,0.12],[0.24,0.28,0.2],null,D*1.5,PAL.gummyB);
+  for(const sx of[-1,1]){seg(S,[sx*0.2,0.1,0.06],[sx*0.48,-0.12,0.28],0.13,0.12,D*1.5,PAL.gummy);ellip(S,[sx*0.5,-0.16,0.32],[0.14,0.12,0.16],null,D*2,PAL.gummy);}
+  E.bone=7; // head
+  ellip(S,[0,0.05,0],[0.3,0.28,0.27],null,D*1.6,PAL.gummy);
+  for(const sx of[-1,1]){ellip(S,[sx*0.22,0.24,0],[0.1,0.1,0.07],null,D*2.5,PAL.gummy);disc(S,[sx*0.1,0.08,0.255],[sx*0.15,0.05,1],0,0.04,D*8,PAL.pupil);}
+  ellip(S,[0,-0.06,0.24],[0.12,0.09,0.09],null,D*2.5,PAL.gummyB);disc(S,[0,-0.02,0.33],[0,0.2,1],0,0.035,D*8,PAL.pupil);
+  seg(S,[0,0.2,0],[0,0.33,0],0.27,0.25,D*2,PAL.cap,{around:true,palFn:(t,a)=>Math.sin(a*11)>0.3?PAL.cap:P('#b0b4c8','#40425a',0.05,0.02)});
+  disc(S,[0,0.33,0],[0,1,0],0,0.25,D*2.5,PAL.capTop);
+  E.bone=8;seg(S,[0,0,0],[0,-0.36,0],0.11,0.1,D*1.6,PAL.gummy);
+  E.bone=9;seg(S,[0,0,0],[0,-0.36,0],0.11,0.1,D*1.6,PAL.gummy);
+  E.bone=10;seg(S,[0,-0.3,0],[0,1.7,0],0.035,0.03,D*3,PAL.pick,{min:20});
+  E.bone=11;E.bend=0.2;quad(S,[0,-0.42,0],[0,0,-0.75],[0,0.42,0],D*4,PAL.flag,{dir:[0,0,-1],palFn:(s,t)=>(s>0.35&&s<0.55&&t>0.25&&t<0.75)?PAL.capTop:PAL.flag});E.bend=0;
+  E.bone=33; // licorice reins from bear hands to eye stalks
+  for(const sx of[-1,1])seg(S,[sx*0.28,2.45,0.05],[sx*0.15,1.85,1.95],0.015,0.015,D*4,PAL.licorice,{min:14});
+  // sugar cubes to collect (bones 13..32)
+  for(let i=0;i<20;i++){E.bone=13+i;box(S,Frame(0,0,0,0),0,-0.6,0,1.2,1.2,1.2,90,PAL.cube,{dir:[1,0.3,0]});
+    E.mat=1;for(let k=0;k<6;k++){const p=[(rnd()-.5)*1.2,0.6+0.01,(rnd()-.5)*1.2];S.pushV(p,[0,1,0],[1,0,1],0.08,0.03,P('#ffffff','#f0f4ff',0,0,0));}E.mat=0;}
+  E.bone=0;DM=DENS;
+}
+
+function placeCubes(){
+  CUBES.length=0;
+  const ring=[42,88,135,182,226,272,316,0].map(d=>{const p=ringPt(d*PI/180);return[p[0],p[1]];});
+  const extra=[[YOLK[0],YOLK[1]],[VIL[0],VIL[1]],[-150,RZ(-150)-4],[TOASTER[0]-10,TOASTER[1]+14],[BUTTER[0]-10,BUTTER[1]+8],[-70,-200],[150,-165],[-226,128],[162,52],[-160,40],[-40,150],[MUG[0]+30,MUG[1]-12]];
+  for(const p of[...ring,...extra])CUBES.push({x:p[0],z:p[1],y:terrainH(p[0],p[1])+1.4,taken:false});
+}
+
+// ----- underpaint meshes
+function terrainMesh(){
+  const N=420,EXT=760,pos=[],nor=[],col=[],idx=[];const map=u=>Math.sign(u)*EXT*Math.pow(Math.abs(u),1.7);
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+    const x=map(i/N*2-1),z=map(j/N*2-1),h=terrainH(x,z),n=tNormal(x,z),r=Math.hypot(x,z);
+    pos.push(x,h,z);nor.push(...n);
+    const[pal]=groundPal(x,z,r,n);let c=mixc(pal.lo,pal.hi,0.42);
+    if(pal===PAL.gap||pal===PAL.knot)c=mixc(PAL.woodA.lo,PAL.woodA.hi,0.4);
+    if(inGroove(x,z)&&h<GROOVEY)c=hex('#3a2430');
+    col.push(...c);if(i<N&&j<N){const a=j*(N+1)+i;idx.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2);}
+  }
+  return{pos,nor,col,idx};
+}
+function liquidMesh(){
+  const pos=[],nor=[],col=[],idx=[];
+  const milk=hex('#f2ece6'),cof=hex('#4a2a1a');
+  let b=0;for(let x=-262;x<=BOWL[0]-BR-6;x+=1.5){const rz=RZ(x);pos.push(x,GROOVEY,rz-8,x,GROOVEY,rz+8);nor.push(0,1,0,0,1,0);col.push(...milk,...milk);if(b>0){const a=(b-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}b++;}
+  const discM=(c,r,y,cc)=>{const base=pos.length/3;pos.push(c[0],y,c[1]);nor.push(0,1,0);col.push(...cc);for(let i=0;i<=64;i++){const a=i/64*TAU;pos.push(c[0]+r*Math.cos(a),y,c[1]+r*Math.sin(a));nor.push(0,1,0);col.push(...cc);if(i<64)idx.push(base,base+1+i,base+2+i);}};
+  discM(BOWL,BR-0.5,MILKY,milk);discM(COFFEE,COFR,COFY-0.03,cof);discM(MUG,MUGR*0.95,terrainH(MUG[0],MUG[1])-0.2+20.55,cof);
+  return{pos,nor,col,idx};
+}
+
+// ================================================================ SHADERS
+const segGLSL=ROADS.map(s=>`d=min(d,segD(p,vec2(${s[0][0].toFixed(3)},${s[0][1].toFixed(3)}),vec2(${s[1][0].toFixed(3)},${s[1][1].toFixed(3)})));`).join('');
+const COMMON=`
+float RZ(float x){return 118.+3.*sin(x*0.021);}
+const vec2 BOWL=vec2(${BOWL[0].toFixed(1)},${BOWL[1].toFixed(1)});const float BR=${BR.toFixed(1)};
+float terrainH(vec2 p){float x=p.x,z=p.y;float r=length(p);float h=0.;
+ h+=0.6*(1.-smoothstep(62.,66.,r));
+ float dy=length(p-vec2(${YOLK[0].toFixed(1)},${YOLK[1].toFixed(1)}));h+=5.5*(1.-smoothstep(0.,11.5,dy));
+ float dn=length(p-vec2(-70.,-200.));h+=2.4*(1.-smoothstep(30.,44.,dn))*abs(sin(x*0.22+sin(z*0.1)*2.))*(0.6+0.4*sin(z*0.17));
+ float ds=length(p-vec2(150.,-165.));h+=4.*(1.-smoothstep(0.,34.,ds))*(0.8+0.2*sin(x*0.3));
+ h-=130.*smoothstep(338.,350.,r);
+ float db=length(p-BOWL);
+ if(db<BR+9.){float outer=16.*(1.-smoothstep(BR+1.,BR+9.,db));float inner=13.6+2.4*smoothstep(BR-4.,BR,db);float rim=db<BR?inner:outer;
+  if(x<BOWL.x&&db>BR-3.&&db<BR+3.)rim-=1.2*exp(-pow((z-BOWL.y)/4.,2.));h=max(h,rim);}
+ float cv=(1.-smoothstep(4.,9.,abs(z-RZ(x))))*smoothstep(-262.,-246.,x)*(1.-smoothstep(BOWL.x-BR-12.,BOWL.x-BR-6.,x));
+ return mix(h,-2.6,cv);}
+float segD(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+float crumbMask(vec2 w){float m=smoothstep(7.,9.5,abs(w.y-RZ(w.x)));
+ m*=smoothstep(BR+8.,BR+11.,length(w-BOWL));m*=smoothstep(${COFR.toFixed(1)},${(COFR+3).toFixed(1)},length(w-vec2(${COFFEE[0].toFixed(1)},${COFFEE[1].toFixed(1)})));
+ m*=smoothstep(${MUGR.toFixed(1)},${(MUGR+2).toFixed(1)},length(w-vec2(${MUG[0].toFixed(1)},${MUG[1].toFixed(1)})));
+ m*=1.-smoothstep(333.,337.,length(w));
+ m*=smoothstep(-0.4,0.5,sin(w.x*0.11)+sin(w.y*0.13+w.x*0.05)+0.3);return m;}
+uniform vec4 uLights[16];uniform int uNL;uniform vec3 uSun;uniform vec3 uFog;uniform vec3 uCam;
+vec3 shade(vec3 lo,vec3 hi,vec3 N,vec3 W,float jit){
+ float sl=max(dot(N,uSun),0.);
+ float light=0.36+0.8*sl+jit;
+ float t=smoothstep(0.38,0.78,light);
+ vec3 col=mix(lo,hi,t);
+ col*=mix(vec3(0.84,0.86,1.06),vec3(1.08,1.0,0.88),t);      // cool violet shadows, warm sunrise light
+ float warm=0.;
+ for(int i=0;i<16;i++){if(i>=uNL)break;vec3 L=uLights[i].xyz-W;float d2=dot(L,L)+0.01;float f=uLights[i].w/(1.+d2*0.07);f*=0.35+0.65*max(dot(N,L)*inversesqrt(d2),0.);warm+=f;}
+ warm=smoothstep(0.08,0.85,warm);
+ float lum=dot(col,vec3(0.3,0.55,0.15));
+ vec3 warmCol=mix(col*vec3(1.25,1.0,0.65),vec3(1.0,0.66,0.26)*(0.6+0.8*lum),0.55);
+ return mix(col,warmCol,warm);
+}
+vec3 fog(vec3 c,float z){return mix(c,uFog,(1.-exp(-z*0.0009))*0.8);}
+`;
+const STROKE_VS=`#version 300 es
+precision highp float;precision highp int;
+layout(location=0)in vec3 aPos;layout(location=1)in vec4 aNrm;layout(location=2)in vec4 aDir;layout(location=3)in vec2 aSize;
+layout(location=4)in vec4 aHi;layout(location=5)in vec4 aLo;layout(location=6)in vec2 aMisc;layout(location=7)in uvec4 aMat;
+uniform mat4 uVP,uView;uniform float uTime,uFocal,uTargetPx,uMaxPx,uMaxGrow,uDensity,uGrassT;
+uniform mat4 uBones[${NBONES}];
+${COMMON}
+out vec2 vUV;out vec3 vCol;out vec3 vL;out float vSeed;
+float h1(float n){return fract(sin(n)*43758.5453);}
+void main(){
+ int vid=gl_VertexID;vec2 c=vec2(float(vid&1)*2.-1.,float(vid>>1)*2.-1.);vUV=c;
+ uint mat=aMat.x,bone=aMat.y,anim=aMat.z;float seed=aMisc.x,rank=aMisc.y;vSeed=seed;
+ vec3 P=aPos,N=normalize(aNrm.xyz),D=aDir.xyz;float len=aSize.x,wid=aSize.y;
+ if(bone>0u){mat4 B=uBones[bone];if(B[3][3]<0.5){gl_Position=vec4(2.,2.,2.,1.);return;}P=(B*vec4(P,1.)).xyz;N=normalize(mat3(B)*N);D=mat3(B)*D;}
+ float fade=1.;
+ if(mat==5u){vec2 w=uCam.xz+mod(aPos.xz-uCam.xz+0.5*uGrassT,uGrassT)-0.5*uGrassT;
+  P=vec3(w.x,terrainH(w)+aPos.y,w.y);float dist=length(w-uCam.xz);
+  fade=(1.-smoothstep(uGrassT*0.28,uGrassT*0.48,dist))*crumbMask(w);}
+ if(anim==1u){float sw=aDir.w;vec2 wnd=vec2(sin(uTime*1.3+P.x*0.21+P.z*0.07),0.6*cos(uTime*1.1+P.z*0.19-P.x*0.05))+vec2(0.5,0.2);P.xz+=wnd*sw*0.07;D+=vec3(wnd.x,0.,wnd.y)*sw*0.25;}
+ if(anim==2u){float ph=fract(uTime*aLo.a+seed*7.31);float tr=aHi.a*(mat==2u?0.15:8.0);P+=D*(ph-0.5)*tr;if(mat==2u)P=normalize(P);fade*=smoothstep(0.,0.18,ph)*(1.-smoothstep(0.82,1.,ph));}
+ vec3 W=mat==2u?uCam+normalize(P)*${SKY_R.toFixed(1)}:P;
+ vec3 V=W-uCam;float z=-(uView*vec4(W,1.)).z;
+ if(z<0.08){gl_Position=vec4(2.,2.,2.,1.);return;}
+ float px=len*uFocal/z,scale=1.,keep=1.;
+ if(mat!=2u&&px<uTargetPx){scale=min(uTargetPx/px,uMaxGrow);keep=1./(scale*scale);}
+ if(mat!=2u){keep*=uDensity;scale*=inversesqrt(uDensity);}
+ scale*=(1.-smoothstep(keep*0.7,keep,rank))*fade;
+ if(scale<0.02){gl_Position=vec4(2.,2.,2.,1.);return;}
+ float pxs=px*scale;if(pxs>uMaxPx)scale*=uMaxPx/pxs;
+ vec3 Bv=cross(N,D);if(dot(Bv,Bv)<1e-6)Bv=cross(N,vec3(0.31,0.9,0.2));Bv=normalize(Bv);D=cross(Bv,N);
+ vec3 wp=W+(D*c.x*len+Bv*c.y*wid)*scale+N*aNrm.w*len*scale*0.35*(1.-c.x*c.x);
+ if(mat!=2u)wp-=normalize(V)*(fract(seed*7.13)*(0.004+0.0045*z));
+ gl_Position=uVP*vec4(wp,1.);
+ if(mat==2u)gl_Position.z=gl_Position.w*0.99999;
+ vec3 Nf=dot(N,V)>0.?-N:N;
+ float jit=(h1(seed*3.7)-0.5)*0.3;
+ vec3 col;
+ if(mat==1u||mat==2u){col=h1(seed*5.3)<0.62?aHi.rgb:aLo.rgb;if(mat==1u)col*=1.06;}
+ else if(mat==3u){
+  vec3 vd=normalize(V);vec3 r=reflect(vd,vec3(0.,1.,0.));float rn=h1(seed*11.);
+  col=mix(aLo.rgb,aHi.rgb,clamp(rn*0.55+0.25+0.35*smoothstep(0.,0.6,r.y)+0.25*max(dot(r,uSun),0.),0.,1.));
+  vec3 mr=vec3(uSun.x,-uSun.y,uSun.z);
+  float ax=atan(vd.x,vd.z)-atan(mr.x,mr.z);ax=mod(ax+3.14159,6.28318)-3.14159;float ay=asin(clamp(vd.y,-1.,1.))-asin(mr.y);
+  float g=exp(-ax*ax/0.004-ay*ay/0.05)*(0.4+rn*0.9);
+  col=mix(col,vec3(1.,0.93,0.72),clamp(g,0.,1.));
+  for(int i=0;i<16;i++){if(i>=uNL)break;vec3 Lm=vec3(uLights[i].x,2.*W.y-uLights[i].y,uLights[i].z);vec3 dl=Lm-uCam;float dll=length(dl);dl/=dll;
+   float bx=atan(vd.x,vd.z)-atan(dl.x,dl.z);bx=mod(bx+3.14159,6.28318)-3.14159;float by=asin(clamp(vd.y,-1.,1.))-asin(clamp(dl.y,-1.,1.));
+   float g2=exp(-bx*bx/0.0008-by*by/0.05)*clamp(20./dll,0.,1.)*uLights[i].w*(0.3+rn);col=mix(col,vec3(1.,0.72,0.3),clamp(g2,0.,1.));}
+  col=fog(col,z);
+ }else{col=shade(aLo.rgb,aHi.rgb,Nf,W,jit);col=fog(col,z);}
+ if(mat==1u)col=fog(col,z*0.5);
+ vCol=col;
+ vec3 Ls=normalize(uSun+Nf*0.9);
+ vL=(mat==1u||mat==2u)?vec3(-0.4,0.5,0.75):vec3(dot(Ls,D),dot(Ls,Bv),abs(dot(Ls,Nf)));
+}`;
+const STROKE_FS=`#version 300 es
+precision highp float;
+in vec2 vUV;in vec3 vCol;in vec3 vL;in float vSeed;
+uniform float uCut;out vec4 o;
+float h1(float n){return fract(sin(n)*43758.5453);}
+const float NB=7.;
+float strokeH(vec2 uv){
+ float u=uv.x,v=uv.y;float wp=0.5+0.5*sqrt(max(0.,1.-u*u));float av=abs(v)/wp;if(av>1.)return 0.;
+ float lane=(v/wp*0.5+0.5)*NB;float id=floor(lane);float f=fract(lane);
+ float r1=h1(id*1.37+vSeed*17.1),r2=h1(id*2.11+vSeed*9.7),r3=h1(id*3.7+vSeed*4.3);
+ float st=-1.+r1*0.4,en=1.-r2*0.5;
+ float along=smoothstep(st,st+0.14,u)*(1.-smoothstep(en-0.22,en,u));
+ float ridge=1.-pow(abs(2.*f-1.),1.6);float edge=1.-smoothstep(0.8,1.,av);float load=mix(1.,0.6,(u+1.)*0.5);
+ return along*edge*(0.3+0.7*ridge*(0.55+0.45*r3))*load;}
+void main(){
+ float h=strokeH(vUV);float alpha=smoothstep(0.06,0.24,h);if(alpha<uCut)discard;
+ const float e=0.025;float hu=strokeH(vUV+vec2(e,0.)),hv=strokeH(vUV+vec2(0.,e));
+ vec3 n=normalize(vec3(-(hu-h)/e*0.16,-(hv-h)/e*0.055,1.));vec3 L=normalize(vL);
+ float diff=clamp(dot(n,L),0.,1.);float spec=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),14.);
+ float lane=floor((vUV.y*0.5+0.5)*NB);float lv=h1(lane*5.1+vSeed*3.3);
+ vec3 col=vCol*(0.86+0.12*lv)*(0.74+0.38*diff)+spec*0.1*(vec3(1.)+vCol);
+ o=vec4(col,uCut>0.?1.:alpha);}`;
+const UNDER_VS=`#version 300 es
+precision highp float;precision highp int;
+layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;
+uniform mat4 uVP,uView;
+${COMMON}
+out vec3 vC;
+void main(){vec3 c=shade(aC*0.8,aC*1.1,normalize(aN),aP,0.);float z=-(uView*vec4(aP,1.)).z;vC=fog(c,z);gl_Position=uVP*vec4(aP,1.);}`;
+const UNDER_FS=`#version 300 es
+precision highp float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
+
+function compile(vs,fs){
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const l=gl.getShaderInfoLog(sh);console.error(l);fail('Shader-Fehler: '+l);}return sh;};
+  const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))fail('Link-Fehler: '+gl.getProgramInfoLog(p));
+  const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const inf=gl.getActiveUniform(p,i);const nm=inf.name.replace(/\[0\]$/,'');u[nm]=gl.getUniformLocation(p,nm);}
+  return{p,u};
+}
+function strokeVAO(S,dynamic){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const bufs={};
+  const at=(name,loc,arr,size,type,norm,int)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);
+    if(int)gl.vertexAttribIPointer(loc,size,type,0,0);else gl.vertexAttribPointer(loc,size,type,norm,0,0);gl.vertexAttribDivisor(loc,1);bufs[name]=b;};
+  const n=S.n;
+  at('pos',0,S.pos.subarray(0,n*3),3,gl.FLOAT,false);at('nrm',1,S.nrm.subarray(0,n*4),4,gl.BYTE,true);at('dir',2,S.dir.subarray(0,n*4),4,gl.BYTE,true);
+  at('size',3,S.size.subarray(0,n*2),2,gl.FLOAT,false);at('hi',4,S.hi.subarray(0,n*4),4,gl.UNSIGNED_BYTE,true);at('lo',5,S.lo.subarray(0,n*4),4,gl.UNSIGNED_BYTE,true);
+  at('misc',6,S.misc.subarray(0,n*2),2,gl.FLOAT,false);at('mat',7,S.mat.subarray(0,n*4),4,gl.UNSIGNED_BYTE,false,true);
+  gl.bindVertexArray(null);return{vao,n,bufs};
+}
+function meshVAO(meshes){
+  const pos=[],nor=[],col=[],idx=[];for(const m of meshes){const b=pos.length/3;for(const v of m.pos)pos.push(v);for(const v of m.nor)nor.push(v);for(const v of m.col)col.push(v);for(const i of m.idx)idx.push(i+b);}
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  [[0,pos],[1,nor],[2,col]].forEach(([l,a])=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,0,0);});
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
+  gl.bindVertexArray(null);return{vao,n:idx.length};
+}
+
+// ================================================================ PHYSICS (Rapier, else built-in)
+const HALF=1.05;
+function quatY(a){return{x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)};}
+function physMesh(){const N=240,EXT=345,v=new Float32Array((N+1)*(N+1)*3),ix=new Uint32Array(N*N*6);let k=0,q=0;
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-EXT+2*EXT*i/N,z=-EXT+2*EXT*j/N;v[k++]=x;v[k++]=groundPhys(x,z);v[k++]=z;
+    if(i<N&&j<N){const a=j*(N+1)+i;ix[q++]=a;ix[q++]=a+N+1;ix[q++]=a+1;ix[q++]=a+1;ix[q++]=a+N+1;ix[q++]=a+N+2;}}return[v,ix];}
+function builtinPhysics(start){
+  const p=[...start],v=[0,0,0];let grounded=false;
+  return{kind:'eingebaute Physik',
+    step(dt,vx,vz,jump){
+      v[0]=vx;v[2]=vz;if(jump&&grounded)v[1]=7.2;v[1]-=19.6*dt;p[0]+=v[0]*dt;p[1]+=v[1]*dt;p[2]+=v[2]*dt;
+      let g=groundPhys(p[0],p[2]);
+      for(const o of OBST){const c=Math.cos(o.ang),s=Math.sin(o.ang);const dx=p[0]-o.x,dz=p[2]-o.z;let lx=c*dx-s*dz,lz=s*dx+c*dz;
+        const ex=o.hx+(o.platform?0:0.45),ez=o.hz+(o.platform?0:0.5);
+        if(Math.abs(lx)<ex&&Math.abs(lz)<ez){const top=o.y0+o.hy*2;
+          if(p[1]-HALF>=top-(o.platform?0.6:0.25))g=Math.max(g,top);
+          else{const px=ex-Math.abs(lx),pz=ez-Math.abs(lz);if(pz<px)lz=Math.sign(lz)*ez;else lx=Math.sign(lx)*ex;p[0]=o.x+c*lx+s*lz;p[2]=o.z-s*lx+c*lz;}}}
+      grounded=false;if(p[1]-HALF<=g+0.02){p[1]=g+HALF;if(v[1]<0)v[1]=0;grounded=true;}
+      return{p,vy:v[1],grounded};},
+    reset(q){p[0]=q[0];p[1]=q[1];p[2]=q[2];v[0]=v[1]=v[2]=0;}};
+}
+async function rapierPhysics(start){
+  const mod=await Promise.race([import(RAPIER_URL),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),9000))]);
+  const R=mod.default||mod;await R.init();
+  const world=new R.World({x:0,y:-19.6,z:0});
+  const[mv,mi]=physMesh();world.createCollider(R.ColliderDesc.trimesh(mv,mi).setFriction(0.3));
+  for(const o of OBST)world.createCollider(R.ColliderDesc.cuboid(o.hx,o.hy,o.hz).setTranslation(o.x,o.y0+o.hy,o.z).setRotation(quatY(o.ang)));
+  const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(start[0],start[1],start[2]).lockRotations().setCcdEnabled(true));
+  world.createCollider(R.ColliderDesc.capsule(0.55,0.5).setFriction(0.0).setDensity(1.0),body);
+  const ray=new R.Ray({x:0,y:0,z:0},{x:0,y:-1,z:0});let grounded=false;
+  return{kind:'Rapier '+(R.version?R.version():''),
+    step(dt,vx,vz,jump){const lv=body.linvel();body.setLinvel({x:vx,y:(jump&&grounded)?7.2:lv.y,z:vz},true);world.timestep=dt;world.step();
+      const t=body.translation();ray.origin={x:t.x,y:t.y,z:t.z};const hit=world.castRay(ray,1.4,true,undefined,undefined,undefined,body);
+      const toi=hit?(hit.timeOfImpact??hit.toi):99;grounded=toi<HALF+0.08;return{p:[t.x,t.y,t.z],vy:body.linvel().y,grounded};},
+    reset(q){body.setTranslation({x:q[0],y:q[1],z:q[2]},true);body.setLinvel({x:0,y:0,z:0},true);}};
+}
+
+// ================================================================ BOOT
+const loadEl=document.getElementById('load'),barEl=document.querySelector('#bar i'),lmsg=document.getElementById('lmsg');
+const tick=()=>new Promise(r=>setTimeout(r,0));
+let SKYV,STV,DYNV,GRV,TRV,UNDV,PROG,UPROG,TOAST,physics,physMsg='';
+const START_A=-PI/2;
+async function boot(){
+  let FAR;
+  const steps=[['Sonnenaufgang wird gemalt',genSky],['Alpen, Wald und Hecke',()=>{FAR=genFar(ST);}],['Tischplatte wird geschliffen',()=>genGround(ST)],
+    ['Spiegelei wird gebraten',()=>genPlate(ST)],['Kresse sprießt',()=>genCress(ST)],['Brokkoli-Wald pflanzen',()=>genGarden(ST)],['Zuckerwürfeldorf bauen',()=>genVillage(ST)],
+    ['Toaster vorheizen',()=>{TOAST=genToaster(ST);}],['Butterhaus & Kaffeetasse',()=>{genButter(ST);genMug(ST);genCupcake(ST);}],['Milch verschütten',()=>genMilk(ST)],
+    ['Zucker streuen',()=>genNapkinSugar(ST)],['Salzstangen & Zahnstocher',()=>genObstacles(ST)],['Krümel',genCrumbs],['Gerda & Gustav',()=>{genRider();genTrailInit();placeCubes();}]];
+  for(let i=0;i<steps.length;i++){lmsg.textContent=steps[i][0]+'…';barEl.style.width=(i/steps.length*80)+'%';await tick();steps[i][1]();}
+  lmsg.textContent='Leinwand wird gespannt…';await tick();
+  PROG=compile(STROKE_VS,STROKE_FS);UPROG=compile(UNDER_VS,UNDER_FS);
+  SKYV=strokeVAO(SKY);STV=strokeVAO(ST);DYNV=strokeVAO(DYN);GRV=strokeVAO(GR);TRV=strokeVAO(TR,true);
+  UNDV=meshVAO([...FAR,terrainMesh(),liquidMesh()]);
+  barEl.style.width='90%';lmsg.textContent='Gerda wird gesattelt (Rapier lädt)…';await tick();
+  const sp=ringPt(START_A);const start=[sp[0],groundPhys(sp[0],sp[1])+HALF+0.1,sp[1]];
+  try{physics=await rapierPhysics(start);}catch(e){console.warn('Rapier nicht verfügbar – eingebaute Physik',e);physics=builtinPhysics(start);physMsg=' (Rapier nicht geladen)';}
+  barEl.style.width='100%';
+  state.pos=start;const tg=[-Math.sin(START_A),Math.cos(START_A)];state.yaw=Math.atan2(tg[0],tg[1]);cam.yaw=state.yaw;
+  loadEl.style.opacity=0;setTimeout(()=>loadEl.remove(),900);
+  document.getElementById('intro').style.display='flex';
+  window.SNR.ready=true;window.SNR.counts={sky:SKY.n,static:ST.n,dynamic:DYN.n+TR.n,crumbs:GR.n,total:SKY.n+ST.n+DYN.n+GR.n+TR.n};
+  updateSugarHud();last=performance.now();requestAnimationFrame(frame);
+}
+
+// ================================================================ STATE, INPUT, GAME
+const state={pos:[0,0,0],yaw:0,speed:0,phase:0,grounded:true,vy:0,auto:true,manualT:0,jumpReq:false,carry:0,delivered:0,inMilk:false};
+const cam={yaw:0,pitch:0.24,dist:7,lastDrag:-10,tour:false,tourT:0};
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){state.jumpReq=true;e.preventDefault();}if(e.code==='KeyT')toggleTour();if(e.code==='KeyR')toggleAuto();});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+const ptrs=new Map();let pinch0=0,dist0=7;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);dist0=cam.dist;}});
+canvas.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const pr=ptrs.get(e.pointerId);const dx=e.clientX-pr[0],dy=e.clientY-pr[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===1){cam.yaw-=dx*0.006;cam.pitch=clamp(cam.pitch+dy*0.004,-0.2,1.3);cam.lastDrag=now;}
+  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0>0)cam.dist=clamp(dist0*pinch0/d,2.5,40);}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('wheel',e=>{cam.dist=clamp(cam.dist*Math.exp(e.deltaY*0.001),2.5,40);e.preventDefault();},{passive:false});
+const joy=document.getElementById('joy'),knob=document.getElementById('knob'),jumpB=document.getElementById('jump');
+const J={x:0,y:0,id:null};
+function showTouch(){joy.style.display='block';jumpB.style.display='block';}
+if(IS_TOUCH)showTouch();addEventListener('touchstart',showTouch,{once:true,passive:true});
+joy.addEventListener('pointerdown',e=>{J.id=e.pointerId;joy.setPointerCapture(e.pointerId);jmove(e);e.stopPropagation();});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===J.id)jmove(e);});
+const jend=e=>{if(e.pointerId===J.id){J.id=null;J.x=J.y=0;knob.style.transform='';}};
+joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+function jmove(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}J.x=x;J.y=-y;knob.style.transform=`translate(${x*40}px,${y*40}px)`;}
+jumpB.addEventListener('pointerdown',e=>{state.jumpReq=true;e.preventDefault();});
+const bAuto=document.getElementById('bAuto'),bTour=document.getElementById('bTour'),bHelp=document.getElementById('bHelp'),help=document.getElementById('help');
+function toggleAuto(){state.auto=!state.auto;state.manualT=0;bAuto.classList.toggle('on',state.auto);}
+function toggleTour(){cam.tour=!cam.tour;bTour.classList.toggle('on',cam.tour);}
+bAuto.onclick=toggleAuto;bTour.onclick=toggleTour;bHelp.onclick=()=>{help.style.display=help.style.display==='block'?'none':'block';};
+document.getElementById('goBtn').onclick=()=>{started=true;document.getElementById('intro').style.display='none';say('Gerda, hü!');};
+document.getElementById('againBtn').onclick=()=>{document.getElementById('win').style.display='none';placeCubes();state.carry=0;state.delivered=0;updateSugarHud();say('Neue Runde – neuer Zucker!');};
+const msgEl=document.getElementById('msg');let msgT=0;
+function say(t){msgEl.textContent=t;msgEl.style.opacity=1;msgT=2.2;}
+function updateSugarHud(){const left=CUBES.filter(c=>!c.taken).length;document.getElementById('sugar').textContent=`Zucker dabei ${state.carry} · Tasse ${state.delivered}/20 · Tisch ${left}`;}
+const JUMP_LINES={zahnstocher:'Hopp über den Zahnstocher-Zaun!',kruste:'Über die Brotkruste – elegant!',salzstange:'Salzstange? Kein Problem!'};
+const COLLECT_LINES=['Zucker! Süß!','Ein Würfel mehr!','Gerda leckt kurz dran…','Ab in die Satteltasche!','Kristallklar eingesammelt!'];
+function gameLogic(dt){
+  const s=state;
+  for(const c of CUBES){if(c.taken)continue;if(Math.hypot(c.x-s.pos[0],c.z-s.pos[2])<2.3&&Math.abs(c.y-s.pos[1])<3.2){c.taken=true;s.carry++;say(COLLECT_LINES[Math.floor(Math.random()*COLLECT_LINES.length)]+` (${s.carry})`);updateSugarHud();}}
+  if(s.carry>0&&Math.hypot(MUG[0]-s.pos[0],MUG[1]-s.pos[2])<MUGR+5){s.delivered+=s.carry;say(s.carry===1?'Plopp! Ein Zucker im Kaffee.':`Plopp ×${s.carry}! Kaffee wird süßer.`);s.carry=0;updateSugarHud();
+    if(s.delivered>=20)setTimeout(()=>{document.getElementById('win').style.display='flex';},900);}
+  const milk=inGroove(s.pos[0],s.pos[2])&&s.pos[1]-HALF<0.2;if(milk&&!s.inMilk)say('Platsch! Ein Milchbad.');s.inMilk=milk;
+}
+// ================================================================ TOUR
+const TOUR=[[[0,40,-120],[0,4,30]],[[70,16,-92],[105,8,-58]],[[46,22,22],[-150,8,30]],[[-112,14,-4],[-174,12,52]],[[-128,7,96],[-150,0,118]],
+  [[-60,9,104],[150,8,116]],[[170,22,90],[BOWL[0],12,BOWL[1]]],[[-10,30,-60],[MUG[0],20,MUG[1]]],[[-200,22,190],[CUPCAKE[0],12,CUPCAKE[1]]],[[150,80,-230],[0,0,40]],[[-80,60,-170],[60,10,150]]];
+function cr(a,b,c,d,t){const t2=t*t,t3=t2*t;return a.map((_,i)=>0.5*((2*b[i])+(-a[i]+c[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t2+(-a[i]+3*b[i]-3*c[i]+d[i])*t3));}
+function tourAt(T){const n=TOUR.length,f=(T/9)%n,i=Math.floor(f),t=f-i;const g=k=>TOUR[(i+k+n)%n];return[cr(g(-1)[0],g(0)[0],g(1)[0],g(2)[0],t),cr(g(-1)[1],g(0)[1],g(1)[1],g(2)[1],t)];}
+
+// ================================================================ RIG
+const bones=new Float32Array(NBONES*16);for(let i=0;i<NBONES;i++)bones.set(M4.I(),i*16);
+function setBone(i,m){bones.set(m,i*16);}
+const HIDE=new Float32Array(16);
+function rig(t){
+  const s=state,sp=s.speed,mov=clamp(sp/2,0,1),ph=s.phase*TAU,air=!s.grounded,turbo=sp>9;
+  const root=chain(M4.T(s.pos[0],s.pos[1]-HALF,s.pos[2]),M4.RY(s.yaw));setBone(33,root);
+  const wave=Math.sin(ph*2);
+  setBone(1,chain(root,M4.S(1,1-0.05*wave*mov,1+0.07*wave*mov+(air?0.12:0))));
+  const lift=0.25+0.1*Math.sin(ph*2+1)*mov+(air?0.35:0);
+  const neck=chain(root,M4.T(0,0.3,1.75+0.1*wave*mov),M4.RX(0.25-lift*0.3));setBone(2,neck);
+  for(const[b,sx]of[[3,-1],[4,1]]){const back=turbo?-0.9:-0.15-sp*0.04;
+    setBone(b,chain(neck,M4.T(sx*0.13,0.85,0.32),M4.RX(back+0.12*Math.sin(t*3.1+sx)+(air?-0.4:0)),M4.RZ(sx*(0.22+0.08*Math.sin(t*2.3+sx*2)))));}
+  const pitch=air?clamp(-s.vy*0.04,-0.3,0.3):0;
+  const shell=chain(root,M4.T(0,0.55,-0.35),M4.RX(pitch),M4.RZ(0.07*Math.sin(ph)*mov));setBone(5,shell);
+  const lean=clamp(sp*0.015,0,0.25)+(air?0.15:0);
+  const body=chain(shell,M4.T(0,1.68,0.05),M4.T(0,0.04*Math.abs(Math.sin(ph*2))*mov,0),M4.RX(lean));setBone(6,body);
+  setBone(7,chain(body,M4.T(0,0.95,0),M4.RZ(0.08*Math.sin(t*1.7)),M4.RX(-lean*0.5)));
+  setBone(8,chain(body,M4.T(-0.32,0.55,0.05),M4.RX(-1.1),M4.RZ(0.3)));
+  const arm=chain(body,M4.T(0.32,0.58,0.05),M4.RX(-0.7+0.1*Math.sin(ph)*mov+(air?-0.5:0)),M4.RZ(-0.25));setBone(9,arm);
+  const pole=chain(arm,M4.T(0,-0.38,0),M4.RX(0.7-lean),M4.RZ(0.25));setBone(10,pole);
+  setBone(11,chain(pole,M4.T(0,1.66,0),M4.RY(0.35*Math.sin(t*9)*(0.3+mov)-sp*0.02)));
+  // toaster pop cycle (8 s): toasting → pop → rest up → lowered
+  const tt=t%8;let ty=-7.5;
+  if(tt>5.5&&tt<6.5){const u=tt-5.5;ty=-7.5+28*u-30*u*u+ (u>0.5?0:0);ty=Math.max(ty,-7.5);}
+  if(tt>=6.5)ty=-7.5+(tt<7.7?(-2+12*Math.min(1,(tt-6.5)*1.0)):10)*0;
+  const pop=tt>5.5&&tt<7.6?Math.max(0,(-7.5+30*(tt-5.5)-17*(tt-5.5)*(tt-5.5))):-7.5;
+  const toastY=tt>5.5&&tt<7.6?Math.max(-2.5,pop):-7.5;
+  setBone(12,chain(M4.T(...TOAST.base),M4.RY(TOAST.ang),M4.T(0,13+toastY,0),M4.RZ(tt>5.5&&tt<6.9?(tt-5.5)*0.4:0)));
+  LIGHTS[0]=[TOAST.base[0],TOAST.base[1]+15,TOAST.base[2],tt<5.5?1.2:0.4];
+  CUBES.forEach((c,i)=>{setBone(13+i,c.taken?HIDE:chain(M4.T(c.x,c.y+0.25*Math.sin(t*2+i),c.z),M4.RY(t*1.2+i),M4.RX(0.3)));});
+}
+
+// ----- slime trail (dynamic ring buffer)
+let trailHead=0,trailLast=null;const trailBirth=new Float32Array(TRAIL_N).fill(-1e9);
+function updateTrail(t){
+  const s=state;if(!TRV)return;
+  if(s.grounded&&s.speed>0.6){const rear=[s.pos[0]-Math.sin(s.yaw)*1.1,0,s.pos[2]-Math.cos(s.yaw)*1.1];
+    if(!trailLast||Math.hypot(rear[0]-trailLast[0],rear[2]-trailLast[2])>0.5){
+      const i=trailHead;trailHead=(trailHead+1)%TRAIL_N;trailLast=rear;trailBirth[i]=t;
+      const y=s.pos[1]-HALF+0.06;
+      gl.bindBuffer(gl.ARRAY_BUFFER,TRV.bufs.pos);gl.bufferSubData(gl.ARRAY_BUFFER,i*12,new Float32Array([rear[0],y,rear[2]]));
+      gl.bindBuffer(gl.ARRAY_BUFFER,TRV.bufs.dir);gl.bufferSubData(gl.ARRAY_BUFFER,i*4,new Int8Array([Math.round(Math.sin(s.yaw)*127),0,Math.round(Math.cos(s.yaw)*127),0]));}}
+  const sz=new Float32Array(TRAIL_N*2);
+  for(let i=0;i<TRAIL_N;i++){const age=t-trailBirth[i];const k=age<0?0:Math.max(0,1-age/45);sz[i*2]=0.42*k+0.001;sz[i*2+1]=0.36*k+0.001;}
+  gl.bindBuffer(gl.ARRAY_BUFFER,TRV.bufs.size);gl.bufferSubData(gl.ARRAY_BUFFER,0,sz);
+}
+
+// ================================================================ MAIN LOOP
+let started=false,last=0,now=0,acc=0,simT=0,renderScale=1,fpsAcc=0,fpsN=0,fpsShown=60,adaptT=0,statT=0;
+const DPR=Math.min(window.devicePixelRatio||1,3);
+const RES_MODES=IS_TOUCH?['auto','native']:['auto','native','ss'];
+const RES_LABEL={auto:'Auto',native:'Nativ 100%',ss:'Supersampling 150%'};
+let resMode='auto',density=1;const MAXRB=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+document.getElementById('bRes').onclick=()=>{resMode=RES_MODES[(RES_MODES.indexOf(resMode)+1)%RES_MODES.length];document.getElementById('bRes').textContent='Auflösung: '+RES_LABEL[resMode];renderScale=resMode==='ss'?1.5:1;density=1;};
+function resize(){let k=DPR*renderScale;k=Math.min(k,MAXRB/Math.max(innerWidth,innerHeight));const w=Math.max(1,Math.round(innerWidth*k)),h=Math.max(1,Math.round(innerHeight*k));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
+function updateRide(dt){
+  const s=state;let fx=0,fy=0;
+  if(keys.KeyW||keys.ArrowUp)fy+=1;if(keys.KeyS||keys.ArrowDown)fy-=1;if(keys.KeyD||keys.ArrowRight)fx+=1;if(keys.KeyA||keys.ArrowLeft)fx-=1;
+  fx+=J.x;fy+=J.y;const mag=Math.min(1,Math.hypot(fx,fy));
+  if(mag>0.12)s.manualT=5;else s.manualT=Math.max(0,s.manualT-dt);
+  const autoNow=s.auto&&s.manualT<=0;let targetYaw=s.yaw,targetSpeed=0;
+  if(autoNow){const a=Math.atan2(s.pos[2],s.pos[0]);const tp=ringPt(a+0.16);targetYaw=Math.atan2(tp[0]-s.pos[0],tp[1]-s.pos[2]);targetSpeed=8.5;
+    const hd=[Math.sin(s.yaw),Math.cos(s.yaw)];
+    for(const o of OBST){if(!o.jump)continue;const dx=o.x-s.pos[0],dz=o.z-s.pos[2];const along=dx*hd[0]+dz*hd[1],lat=Math.abs(dx*hd[1]-dz*hd[0]);
+      if(lat<3&&along>0&&along<s.speed*0.36+1.0&&s.grounded){s.jumpReq=true;s.lastJump=o.type;}}}
+  else if(mag>0.12){const f=[Math.sin(cam.yaw),Math.cos(cam.yaw)],r=[-Math.cos(cam.yaw),Math.sin(cam.yaw)];
+    targetYaw=Math.atan2(f[0]*fy+r[0]*fx,f[1]*fy+r[1]*fx);
+    const gal=keys.ShiftLeft||keys.ShiftRight||(J.id!==null&&Math.hypot(J.x,J.y)>0.92);targetSpeed=(gal?13:6)*mag;}
+  if(s.inMilk)targetSpeed*=0.5;
+  let dy=targetYaw-s.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const tr=(s.speed>9?1.9:2.8)*dt;s.yaw+=clamp(dy,-tr,tr);
+  if(s.grounded)s.speed+=(targetSpeed*(Math.abs(dy)>1.6&&!autoNow?0.4:1)-s.speed)*Math.min(1,dt*2.2);
+  const vx=Math.sin(s.yaw)*s.speed,vz=Math.cos(s.yaw)*s.speed;const jump=s.jumpReq&&s.grounded;s.jumpReq=false;
+  if(jump&&autoNow&&s.lastJump&&JUMP_LINES[s.lastJump]&&!window.SNR.quiet)say(JUMP_LINES[s.lastJump]);
+  const r=physics.step(dt,vx,vz,jump);s.pos=[r.p[0],r.p[1],r.p[2]];s.vy=r.vy;s.grounded=r.grounded;
+  s.phase=(s.phase+dt*s.speed/(s.speed>9?3.2:2.2))%1000;
+  if(s.pos[1]<-30||Math.hypot(s.pos[0],s.pos[2])>342){const sp=ringPt(START_A);physics.reset([sp[0],groundPhys(sp[0],sp[1])+HALF+0.5,sp[1]]);say('Huiii… vom Tisch gefallen! Zurück zum Teller.');}
+  gameLogic(dt);
+}
+function frame(ts){
+  now=ts/1000;let dt=Math.min(0.1,(ts-last)/1000);last=ts;
+  if(started){acc+=dt;let n=0;while(acc>=1/60&&n<6){updateRide(1/60);acc-=1/60;n++;}if(n===6)acc=0;}
+  simT+=dt;
+  if(msgT>0){msgT-=dt;if(msgT<=0)msgEl.style.opacity=0;}
+  fpsAcc+=dt;fpsN++;adaptT+=dt;
+  if(adaptT>1.2){const fps=fpsN/fpsAcc;fpsShown=fps;const lo=IS_TOUCH?26:36,hi=IS_TOUCH?50:56;
+    if(resMode==='auto'){if(fps<lo){if(density>0.55)density=Math.max(0.55,density*0.85);else if(renderScale>0.75)renderScale=Math.max(0.75,renderScale*0.92);}
+      else if(fps>hi){if(renderScale<1)renderScale=Math.min(1,renderScale*1.06);else if(density<1)density=Math.min(1,density*1.08);}}
+    fpsAcc=0;fpsN=0;adaptT=0;}
+  render(simT);
+  statT+=dt;if(statT>0.5){statT=0;document.getElementById('stats').textContent=
+    `${fpsShown.toFixed(0)} fps · ${RES_LABEL[resMode]} · ${(renderScale*100).toFixed(0)}% px · ${(density*100).toFixed(0)}% Striche (${canvas.width}×${canvas.height})\n${(window.SNR.counts.total/1e6).toFixed(2)} Mio. Pinselstriche · ${physics.kind}${physMsg}\n${cam.tour?'Rundflug':state.auto&&state.manualT<=0?'Auto-Ritt':'Handsteuerung'} · ${state.speed>9?'Turbo-Schleim':state.speed>3.2?'zügig':state.speed>0.4?'gemütlich':'Pause'}`;}
+  requestAnimationFrame(frame);
+}
+function render(t){
+  resize();rig(t);updateTrail(t);
+  let eye,target;const ov=window.SNR.camOverride;
+  if(ov){eye=ov[0];target=ov[1];}
+  else if(cam.tour){cam.tourT+=1/60;[eye,target]=tourAt(cam.tourT);}
+  else{
+    if(now-cam.lastDrag>2.5&&state.speed>1){let d=state.yaw-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));cam.yaw+=d*Math.min(1,1/60*1.3);}
+    target=[state.pos[0],state.pos[1]+1.6,state.pos[2]];const cp=Math.cos(cam.pitch),cd=cam.dist*(innerWidth<innerHeight?1.6:1);
+    eye=[target[0]-Math.sin(cam.yaw)*cp*cd,target[1]+Math.sin(cam.pitch)*cd,target[2]-Math.cos(cam.yaw)*cp*cd];
+    eye[1]=Math.max(eye[1],terrainH(eye[0],eye[2])+0.5);
+  }
+  const W=canvas.width,H=canvas.height,fov=1.0;
+  const proj=M4.persp(fov,W/H,0.12,9000),view=M4.look(eye,target,[0,1,0]),vp=M4.mul(proj,view);
+  gl.viewport(0,0,W,H);gl.clearColor(0.85,0.75,0.8,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const lightArr=new Float32Array(64);LIGHTS.forEach((l,i)=>lightArr.set(l,i*4));const fogC=hex('#dcbcc8');
+  const common=u=>{gl.uniformMatrix4fv(u.uVP,false,vp);gl.uniformMatrix4fv(u.uView,false,view);gl.uniform3fv(u.uCam,eye);gl.uniform3fv(u.uSun,SUN);gl.uniform3fv(u.uFog,fogC);gl.uniform4fv(u.uLights,lightArr);gl.uniform1i(u.uNL,LIGHTS.length);};
+  gl.useProgram(PROG.p);const u=PROG.u;common(u);
+  gl.uniform1f(u.uTime,t);gl.uniform1f(u.uFocal,H/2/Math.tan(fov/2));
+  const pxK=H/(innerHeight*DPR);gl.uniform1f(u.uTargetPx,H*0.0075/Math.max(pxK,1));gl.uniform1f(u.uMaxPx,H*0.07);gl.uniform1f(u.uMaxGrow,5.0);gl.uniform1f(u.uDensity,density);
+  gl.uniform1f(u.uGrassT,GRASS_T);gl.uniformMatrix4fv(u.uBones,false,bones);
+  const msaa=gl.getParameter(gl.SAMPLES)>0;gl.uniform1f(u.uCut,msaa?0.0:0.5);
+  gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);if(msaa)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.bindVertexArray(SKYV.vao);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,SKYV.n);
+  gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);
+  gl.useProgram(UPROG.p);common(UPROG.u);gl.bindVertexArray(UNDV.vao);gl.drawElements(gl.TRIANGLES,UNDV.n,gl.UNSIGNED_INT,0);
+  gl.useProgram(PROG.p);if(msaa)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  for(const V of[STV,TRV,DYNV,GRV]){gl.bindVertexArray(V.vao);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,V.n);}
+  gl.bindVertexArray(null);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+}
+window.SNR={ready:false,state,cam,OBST,CUBES,tourAt,
+  setRes(m){resMode=m;renderScale=m==='ss'?1.5:1;density=1;},
+  teleport(x,z,yaw){physics.reset([x,groundPhys(x,z)+HALF+0.05,z]);state.pos=[x,0,z];if(yaw!==undefined){state.yaw=yaw;cam.yaw=yaw;}state.speed=0;},
+  simulate(sec){const log=[];let prevG=true,air=0;for(let i=0;i<sec*60;i++){updateRide(1/60);const s=state;if(prevG&&!s.grounded)air=0;if(!s.grounded)air++;
+    if(!prevG&&s.grounded&&air>12)log.push({ang:+(Math.atan2(s.pos[2],s.pos[0])*180/PI).toFixed(0),air:+(air/60).toFixed(2)});prevG=s.grounded;}return log;},
+  get physics(){return physics?physics.kind:null;}};
+boot().catch(e=>{console.error(e);if(errBox.style.display!=='flex')fail('Start fehlgeschlagen: '+e.message);});
+</script>
+</body>
+</html>
