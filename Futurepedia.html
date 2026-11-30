@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="showroom">
+  <title>2026 AI Tools, Workflows &amp; Ecosystem Atlas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --primary-hover: #0058b0;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #eaf6ed;
+      --warning: #bf4800;
+      --warning-container: #fdf0e8;
+      --focus: #006bd6;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.035em;
+      --section-tracking: -0.02em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px var(--primary-container);
+      --chevron: " \203A";
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.8125rem;
+      --caption-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    p { margin: 0; }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--secondary);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Centered Headline Stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-xl) var(--space-lg);
+    }
+    .headline-stack h1 {
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.05;
+      max-width: 20ch;
+      margin-inline: auto;
+    }
+    .headline-stack h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--section-tracking);
+      line-height: 1.1;
+    }
+    .headline-stack .lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 56ch;
+      margin: var(--space-md) auto 0;
+      line-height: 1.5;
+    }
+
+    /* Jump navigation bar */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .jump-pill:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-1px);
+    }
+    .jump-pill:active {
+      background-color: var(--surface-container-high);
+      transform: translateY(0);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Showroom Borderless Tiles */
+    .tile {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-lg) var(--space-md);
+    }
+    .tile.figure .fig-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .tile.figure .fig-value {
+      font-family: var(--font-headline);
+      font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin-block: var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile.figure .fig-caption {
+      font-size: var(--caption-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section Header (flush-left inside dashboard sections, centered for hero) */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-intro {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-intro h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--section-tracking);
+      line-height: 1.1;
+    }
+    .section-intro p {
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin-top: var(--space-xs);
+    }
+
+    /* Controls, Pills, Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1;
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-primary:active { opacity: 0.9; }
+    .btn-primary:disabled {
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover { background-color: var(--surface-container-high); }
+    .btn-secondary.is-armed {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn-pill-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-pill-filter:hover { background-color: var(--surface-container); }
+    .btn-pill-filter[aria-pressed="true"],
+    .btn-pill-filter.is-active {
+      background-color: var(--tertiary);
+      color: var(--background);
+    }
+
+    .link-more {
+      color: var(--primary);
+      font-weight: 500;
+      font-size: var(--label-size);
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
+    .link-more:hover { text-decoration: underline; }
+    .link-more::after { content: var(--chevron); margin-left: var(--space-xs); }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--caption-size);
+      font-weight: 500;
+      padding: 0.25rem 0.625rem;
+      line-height: 1.3;
+    }
+    .chip.neutral {
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+    }
+    .chip.positive {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .chip.warning {
+      background-color: var(--warning-container);
+      color: var(--secondary);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .input-pill,
+    .input-area,
+    .input-select {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .input-pill, .input-select {
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+    }
+    .input-select {
+      padding-right: var(--space-xl);
+    }
+    .input-area {
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+      min-height: 84px;
+    }
+    .input-pill:focus,
+    .input-area:focus,
+    .input-select:focus {
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+      outline: none;
+    }
+
+    /* Directory Controls Bar */
+    .directory-controls {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.2fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Directory Split Layout (Asymmetric Grid + Inspector) */
+    .directory-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .tool-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .tool-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      text-align: left;
+      border: 0;
+      width: 100%;
+    }
+    .tool-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .tool-card.is-selected {
+      background-color: var(--primary-container);
+    }
+    .tool-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .tool-card-title {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .tool-card-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+      margin-top: var(--space-xs);
+    }
+    .tool-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .bookmark-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .bookmark-btn:hover { background-color: var(--surface-container); }
+    .bookmark-btn.is-saved {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Inspector Panel */
+    .inspector-panel {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .inspector-section {
+      display: grid;
+      gap: var(--space-xs);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .inspector-k {
+      font-size: var(--caption-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .inspector-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.9rem;
+    }
+
+    /* Empty state */
+    .empty-tile {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+    }
+
+    /* Segmented control */
+    .segmented-track {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background-color: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+    .segmented-btn {
+      background: transparent;
+      border: 0;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .segmented-btn[aria-selected="true"] {
+      background-color: var(--background);
+      color: var(--on-surface);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    table.atlas-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    .atlas-table th {
+      font-weight: 500;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: var(--space-md) var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .atlas-table td {
+      padding: var(--space-md) var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+    .atlas-table tr:last-child td { border-bottom: 0; }
+    .atlas-table tr.is-highlighted td {
+      background-color: var(--primary-container);
+    }
+
+    /* Asymmetric 3-column / 2-column grids */
+    .bento-two {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .bento-three {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-wrapper { container-type: inline-size; }
+
+    /* Surface mini-cards inside Ecosystem tiles */
+    .surface-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .surface-item {
+      background-color: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .surface-item strong {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .surface-item span {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      min-height: 330px;
+      width: 100%;
+      margin-top: var(--space-md);
+    }
+    .chart-box-compact {
+      position: relative;
+      min-height: 250px;
+      width: 100%;
+      margin-top: var(--space-md);
+    }
+
+    /* Prompt & Code output box */
+    .prompt-preview {
+      background-color: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+    }
+    .inline-status {
+      font-size: var(--caption-size);
+      font-weight: 500;
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+
+    /* Checkbox rows for Prompt Lab & 7-Level Tracker */
+    .check-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background-color: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: var(--rounded);
+      transition: width var(--dur-long) var(--ease-out);
+      width: 0%;
+    }
+
+    /* Level cards */
+    .level-item {
+      background-color: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .level-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Footer */
+    .sources-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .directory-split,
+      .bento-two {
+        grid-template-columns: 1fr;
+      }
+      .directory-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .tile { padding: var(--space-md); }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO HEADER -->
+    <header class="headline-stack">
+      <span class="eyebrow">2026 Field Atlas · Synthesized from 21 Futurepedia Guides</span>
+      <h1>AI Tools, Workflows &amp; Ecosystem Atlas</h1>
+      <p class="lede">
+        Explore the complete 2026 toolkit — from hidden free Google Labs builders and agentic desktops to image/video model showdowns, reusable Agent Skills, and anti-hallucination prompting systems.
+      </p>
+
+      <nav class="jump-nav" aria-label="Section navigation">
+        <a class="jump-pill" href="#directory"><i data-lucide="layout-grid" aria-hidden="true" width="16" height="16"></i> Tools Directory</a>
+        <a class="jump-pill" href="#ecosystems"><i data-lucide="layers" aria-hidden="true" width="16" height="16"></i> 3 Ecosystems</a>
+        <a class="jump-pill" href="#benchmarks"><i data-lucide="bar-chart-3" aria-hidden="true" width="16" height="16"></i> Model Showdowns</a>
+        <a class="jump-pill" href="#skills"><i data-lucide="cpu" aria-hidden="true" width="16" height="16"></i> Agent Skills</a>
+        <a class="jump-pill" href="#lab"><i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i> Prompt &amp; AEO Lab</a>
+        <a class="jump-pill" href="#mastery"><i data-lucide="award" aria-hidden="true" width="16" height="16"></i> 7-Level Mastery</a>
+      </nav>
+    </header>
+
+    <!-- KPI HERO METRICS -->
+    <section aria-label="Atlas summary metrics">
+      <div class="kpi-grid">
+        <div class="tile figure">
+          <div class="fig-label">Tools &amp; Platforms Indexed</div>
+          <div class="fig-value" id="kpi-tools-count">24</div>
+          <div class="fig-caption">Across 5 workflow categories</div>
+        </div>
+        <div class="tile figure">
+          <div class="fig-label">Core Ecosystems</div>
+          <div class="fig-value">3</div>
+          <div class="fig-caption">ChatGPT, Claude &amp; Gemini depth</div>
+        </div>
+        <div class="tile figure">
+          <div class="fig-label">Free Agent Skills</div>
+          <div class="fig-value">9+</div>
+          <div class="fig-caption">Portable across Work, Codex &amp; Claude</div>
+        </div>
+        <div class="tile figure">
+          <div class="fig-label">Your Mastery Progress</div>
+          <div class="fig-value" id="kpi-mastery-pct">0%</div>
+          <div class="fig-caption" id="kpi-saved-caption">0 tools saved to stack</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: COMPREHENSIVE TOOLS DIRECTORY -->
+    <section id="directory" class="section-block" aria-labelledby="dir-heading">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Searchable &amp; Filterable Directory</span>
+          <h2 id="dir-heading">Tools, Labs &amp; Platforms</h2>
+          <p>Filter by category, pricing tier, or your saved stack. Select any tile to inspect verified strengths, real limitations, and direct workflow tips.</p>
+        </div>
+        <button type="button" class="btn-pill-filter" id="btn-saved-only" aria-pressed="false" onclick="toggleSavedFilter()">
+          <i data-lucide="bookmark" aria-hidden="true" width="16" height="16"></i>
+          <span>Saved Stack Only (<span id="saved-count-badge">0</span>)</span>
+        </button>
+      </div>
+
+      <div class="tile">
+        <div class="directory-controls">
+          <div class="field-group">
+            <label class="field-label" for="tool-search">Search tools, features, or use cases</label>
+            <input type="search" id="tool-search" class="input-pill" placeholder="Try: infographic, vibe coding, meetings, Opal, NotebookLM…" oninput="handleSearchInput(this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pricing-select">Pricing tier</label>
+            <select id="pricing-select" class="input-select" onchange="handlePricingChange(this.value)">
+              <option value="all">All pricing tiers</option>
+              <option value="free">Free / Free Tier</option>
+              <option value="paid">Paid / Subscription</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-row" style="margin-top: var(--space-md);" role="group" aria-label="Category filter">
+          <button type="button" class="btn-pill-filter is-active" data-cat="all" onclick="setCategoryFilter('all')">All (24)</button>
+          <button type="button" class="btn-pill-filter" data-cat="ecosystem" onclick="setCategoryFilter('ecosystem')">Core Ecosystems</button>
+          <button type="button" class="btn-pill-filter" data-cat="google-hidden" onclick="setCategoryFilter('google-hidden')">Hidden Google Tools</button>
+          <button type="button" class="btn-pill-filter" data-cat="media" onclick="setCategoryFilter('media')">Image &amp; Video</button>
+          <button type="button" class="btn-pill-filter" data-cat="coding-agents" onclick="setCategoryFilter('coding-agents')">Agents &amp; Vibe Coding</button>
+          <button type="button" class="btn-pill-filter" data-cat="productivity" onclick="setCategoryFilter('productivity')">Productivity &amp; Ops</button>
+        </div>
+      </div>
+
+      <div class="directory-split">
+        <div id="tool-cards-container" class="tool-cards-grid" aria-live="polite"></div>
+        <aside class="inspector-panel" id="tool-inspector" aria-label="Selected tool details"></aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: THE 3 CORE ECOSYSTEMS -->
+    <section id="ecosystems" class="section-block" aria-labelledby="eco-heading">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Go Deep Into One Ecosystem</span>
+          <h2 id="eco-heading">ChatGPT vs. Claude vs. Gemini</h2>
+          <p>Switching shallowly across ten tools keeps you behind. Pick one primary ecosystem for 90% of your work — every core capability has a direct parallel.</p>
+        </div>
+        <div class="segmented-track" role="tablist" aria-label="Highlight ecosystem strengths">
+          <button type="button" class="segmented-btn" role="tab" aria-selected="true" data-eco="all" onclick="setEcosystemFocus('all')">Compare All</button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-eco="chatgpt" onclick="setEcosystemFocus('chatgpt')">Best All-in-One</button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-eco="claude" onclick="setEcosystemFocus('claude')">Best Writing &amp; Design</button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-eco="gemini" onclick="setEcosystemFocus('gemini')">Best Research &amp; Google</button>
+        </div>
+      </div>
+
+      <div class="tile" id="eco-recommendation-banner" aria-live="polite"></div>
+
+      <div class="table-wrap">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>Capability Layer</th>
+              <th>ChatGPT Ecosystem</th>
+              <th>Claude Ecosystem</th>
+              <th>Gemini Ecosystem</th>
+            </tr>
+          </thead>
+          <tbody id="eco-matrix-body"></tbody>
+        </table>
+      </div>
+
+      <div class="bento-three">
+        <div class="tile card-wrapper">
+          <span class="eyebrow">OpenAI Surfaces</span>
+          <h3>ChatGPT Mode Playbook</h3>
+          <div class="surface-list">
+            <div class="surface-item">
+              <strong>Chat — Explore &amp; Iterate</strong>
+              <span>Conversational back-and-forth, Writing &amp; Code Blocks, branching chats from any message, and quick voice/image prompts.</span>
+            </div>
+            <div class="surface-item">
+              <strong>Work — Delegate &amp; Schedule</strong>
+              <span>Runs in cloud or desktop on local folders, executes multi-step checklists for hours, hosts persistent live apps at chatgpt.site, and automates via Scheduled Tasks.</span>
+            </div>
+            <div class="surface-item">
+              <strong>Codex &amp; DOTS — Build &amp; Coordinate</strong>
+              <span>Codex handles heavy vibe coding with higher rate limits; DOTS acts as a persistent assistant with a Notion-like Scratchpad &amp; Pages.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tile card-wrapper">
+          <span class="eyebrow">Anthropic Surfaces</span>
+          <h3>Claude: Think · Delegate · Build</h3>
+          <div class="surface-list">
+            <div class="surface-item">
+              <strong>Chat — Think</strong>
+              <span>Natural writing, critiques, Projects (instructions + auto-memory + knowledge files), Connectors (Granola, Asana, Gmail), and inline Artifacts.</span>
+            </div>
+            <div class="surface-item">
+              <strong>Cowork — Delegate</strong>
+              <span>Desktop &amp; Max-tier assistant that acts like an employee — give it a multi-step goal, walk away, and return to finished docs, sheets, or organized folders.</span>
+            </div>
+            <div class="surface-item">
+              <strong>Code &amp; Design — Build &amp; Craft</strong>
+              <span>Claude Code (with Plan Mode &amp; MCPs like Context7) builds software; Claude Design generates on-brand UI, 3D exports, and MP4 motion graphics synced to transcripts.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tile card-wrapper">
+          <span class="eyebrow">Google Surfaces</span>
+          <h3>Gemini + NotebookLM Synergy</h3>
+          <div class="surface-list">
+            <div class="surface-item">
+              <strong>Gemini Notebook (NotebookLM)</strong>
+              <span>Grounded RAG across up to 50 sources per notebook (100 notebooks free), forced inline citations, and Studio outputs (Shorts, Infographics, Audio Deep Dives).</span>
+            </div>
+            <div class="surface-item">
+              <strong>Gemini App + Gems</strong>
+              <span>Attaches multiple notebooks simultaneously, adds live web search, creative hooks, Canvas apps, and auto-syncing specialized Gems (e.g., YouTube Strategist).</span>
+            </div>
+            <div class="surface-item">
+              <strong>Google Labs &amp; Antigravity</strong>
+              <span>AI Studio, Opal, Pomelli, and Stitch cover free app building, visual workflows, Business DNA campaigns, and UI prototypes; Antigravity rivals Codex/Claude Code.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 2026 IMAGE & VIDEO MODEL BENCHMARKS -->
+    <section id="benchmarks" class="section-block" aria-labelledby="bench-heading">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Empirical Head-to-Head Testing</span>
+          <h2 id="bench-heading">2026 Image &amp; Video Model Showdowns</h2>
+          <p>No single model wins every task. Explore Futurepedia’s benchmark comparisons across ChatGPT Image 2.5, Nano Banana 2.1, Seedream 5.0 Pro, Flux 3, and leading video generators.</p>
+        </div>
+        <div class="segmented-track" role="tablist" aria-label="Switch benchmark view">
+          <button type="button" class="segmented-btn" role="tab" aria-selected="true" id="btn-bench-image" onclick="setBenchmarkChart('image')">Image Showdown</button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" id="btn-bench-video" onclick="setBenchmarkChart('video')">Video Showdown</button>
+        </div>
+      </div>
+
+      <div class="bento-two">
+        <div class="tile">
+          <h3 id="bench-chart-title">Image Generator Category Strengths (Scored 1–10)</h3>
+          <p id="bench-chart-subtitle" style="color: var(--on-surface-variant); font-size: 0.875rem; margin-top: var(--space-xs);">
+            ChatGPT Image 2.5 (Flare/Sunburst) won the most categories overall; Nano Banana 2.1 placed #2 and led human character consistency; Seedream 5.0 Pro won 6 categories; Flux 3 won 2 editing tests.
+          </p>
+          <div class="chart-box">
+            <canvas id="benchmarkChart" aria-label="Model benchmark comparison chart"></canvas>
+          </div>
+        </div>
+
+        <div class="tile" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="eyebrow">Task-Based Model Picker</span>
+            <h3>Which model should you use?</h3>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="task-model-select">Select your creative task</label>
+            <select id="task-model-select" class="input-select" onchange="updateModelRecommendation(this.value)">
+              <option value="infographic">Research-Backed Infographic &amp; Dense Text</option>
+              <option value="character">Consistent Human Character Across Scenes</option>
+              <option value="thumbnail">YouTube Thumbnail with Repeated Edits</option>
+              <option value="photoreal">Photorealistic Scene or Style Transfer</option>
+              <option value="video-dialogue">AI Video with Synced Dialogue &amp; Sound Effects</option>
+              <option value="video-action">Complex Action, Breakdancing &amp; Prompt Freedom</option>
+              <option value="motion-graphics">Talking-Head Video Motion Graphics</option>
+            </select>
+          </div>
+          <div id="model-advisor-output" class="surface-item" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: AGENT SKILLS & WORKFLOW RECIPES -->
+    <section id="skills" class="section-block" aria-labelledby="skills-heading">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Reusable Recipe Cards for Agents</span>
+          <h2 id="skills-heading">9 Essential Agent Skills &amp; MCPs</h2>
+          <p>Skills teach ChatGPT Work, Codex, Claude Code, and Cowork repeatable multi-step workflows. Always audit third-party skills before installing, then customize them to your stack.</p>
+        </div>
+      </div>
+
+      <div class="bento-three" id="skills-grid"></div>
+    </section>
+
+    <!-- SECTION 5: PROMPTING, HALLUCINATION DEFENSE & AEO LAB -->
+    <section id="lab" class="section-block" aria-labelledby="lab-heading">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Practical Frameworks</span>
+          <h2 id="lab-heading">Prompting, Hallucination Defense &amp; AEO 2026</h2>
+          <p>Complex prompt engineering is largely obsolete. Combine Instructions, Context, and Constraints (ICC) with a Context Interview, then layer grounded verification and Answer Engine Optimization.</p>
+        </div>
+      </div>
+
+      <div class="bento-two">
+        <!-- Interactive ICC + Context Interview Prompt Builder -->
+        <div class="tile" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="eyebrow">Interactive Builder</span>
+              <h3>ICC + Context Interview Generator</h3>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+              <button type="button" class="btn-secondary" onclick="loadPromptPreset('research')">Research Preset</button>
+              <button type="button" class="btn-secondary" onclick="loadPromptPreset('app')">Vibe Code Preset</button>
+              <button type="button" class="btn-secondary" onclick="loadPromptPreset('marketing')">Campaign Preset</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="icc-instructions">1. Instructions (Task &amp; action)</label>
+            <input type="text" id="icc-instructions" class="input-pill" oninput="buildIccPrompt()" value="Analyze our Q3 product launch performance and recommend 3 high-leverage channel experiments.">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="icc-context">2. Context (Role, background, audience)</label>
+            <textarea id="icc-context" class="input-area" oninput="buildIccPrompt()">We are a 12-person B2B AI workflow startup targeting operations managers who use Gmail, Sheets, and Asana.</textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="icc-constraints">3. Constraints (Tone, format, length)</label>
+            <input type="text" id="icc-constraints" class="input-pill" oninput="buildIccPrompt()" value="No hype or filler. Return a concise table plus 3 ranked action bullets under 400 words.">
+          </div>
+
+          <div class="check-pill-grid">
+            <label class="check-label">
+              <input type="checkbox" id="chk-interview" checked onchange="buildIccPrompt()">
+              <span>Context Interview (ask questions first)</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="chk-confidence" checked onchange="buildIccPrompt()">
+              <span>Flag Confidence Levels</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="chk-citations" onchange="buildIccPrompt()">
+              <span>Allow &ldquo;I don’t know&rdquo; &amp; Cite Sources</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="chk-contrarian" onchange="buildIccPrompt()">
+              <span>Include Contrarian Expert Critique</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="icc-output">Ready-to-use prompt</label>
+            <div id="icc-output" class="prompt-preview"></div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <button type="button" class="btn-primary" onclick="copyTextValue(document.getElementById('icc-output').textContent, 'icc-copy-status')">
+              <i data-lucide="copy" aria-hidden="true" width="16" height="16"></i> Copy Prompt
+            </button>
+            <span class="inline-status" id="icc-copy-status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Right column: NotebookLM Verification + AEO 2026 -->
+        <div class="tile" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="eyebrow">Verification &amp; Visibility</span>
+              <h3 id="lab-right-title">NotebookLM 3-Prompt Audit</h3>
+            </div>
+            <div class="segmented-track" role="tablist" aria-label="Switch verification or AEO view">
+              <button type="button" class="segmented-btn" role="tab" aria-selected="true" id="tab-audit" onclick="setLabRightMode('audit')">Source Audit</button>
+              <button type="button" class="segmented-btn" role="tab" aria-selected="false" id="tab-aeo" onclick="setLabRightMode('aeo')">AEO 2026</button>
+            </div>
+          </div>
+
+          <div id="lab-audit-panel" style="display: grid; gap: var(--space-md);">
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant);">
+              RAG eliminates invented memory guesses, but it cannot fix biased or incomplete sources. Run these 3 prompts in Gemini Notebook before relying on a research base:
+            </p>
+            <div class="surface-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <strong>1. Contradictions &amp; Disagreements</strong>
+                <button type="button" class="link-more" onclick="copyTextValue('Looking only at the sources in this notebook, identify any areas where the sources disagree with each other and any clear contradictions or conflicting claims.', 'audit-status-1')">Copy</button>
+              </div>
+              <span>&ldquo;Looking only at the sources in this notebook, identify any areas where the sources disagree with each other and any clear contradictions or conflicting claims.&rdquo;</span>
+              <span class="inline-status" id="audit-status-1" aria-live="polite"></span>
+            </div>
+            <div class="surface-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <strong>2. Missing Angles &amp; Blind Spots</strong>
+                <button type="button" class="link-more" onclick="copyTextValue('Based on these sources, what important questions or subtopics are missing or barely covered? List the biggest gaps needed to understand this topic well without inventing details.', 'audit-status-2')">Copy</button>
+              </div>
+              <span>&ldquo;Based on these sources, what important questions or subtopics are missing or barely covered? List the biggest gaps needed to understand this topic well without inventing details.&rdquo;</span>
+              <span class="inline-status" id="audit-status-2" aria-live="polite"></span>
+            </div>
+            <div class="surface-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <strong>3. Contrarian &amp; Alternative Views</strong>
+                <button type="button" class="link-more" onclick="copyTextValue('Are there any contrarian, alternative, or lesser-known viewpoints on this topic that are not represented in these sources? Describe them at a high level and find reputable sources that represent those perspectives.', 'audit-status-3')">Copy</button>
+              </div>
+              <span>&ldquo;Are there any contrarian, alternative, or lesser-known viewpoints on this topic that are not represented in these sources? Describe them at a high level and find reputable sources that represent those perspectives.&rdquo;</span>
+              <span class="inline-status" id="audit-status-3" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div id="lab-aeo-panel" style="display: none; gap: var(--space-md);">
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant);">
+              Answer Engine Optimization (B2B-to-C) targets full user questions rather than short keywords. Because AI uses <strong>query fan-out</strong> (10+ parallel sub-queries), <strong>60–80%</strong> of cited sources fall outside Google’s Top 10 links — with YouTube transcripts ranking as the #1 cited domain.
+            </p>
+            <div class="chart-box-compact">
+              <canvas id="aeoChart" aria-label="AEO citation composition chart"></canvas>
+            </div>
+            <div class="surface-item">
+              <strong>Top AEO Playbooks</strong>
+              <span>Publish comparison listicles and FAQ hubs that answer natural-language buyer questions directly, pair YouTube explainers (indexed as ~2,000-word transcripts per 10 min) with community presence, and reach out to already-cited listicles.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: THE 7 LEVELS OF AI MASTERY & SAVED STACK -->
+    <section id="mastery" class="section-block" aria-labelledby="mastery-heading">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Persistent Progress &amp; Action Plan</span>
+          <h2 id="mastery-heading">7 Levels of AI Mastery &amp; Your Stack</h2>
+          <p>Knowledge without implementation creates zero leverage. Check off milestones as you apply them — your progress and saved tools persist automatically in this notebook.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" class="btn-secondary" onclick="exportUserPlan()">
+            <i data-lucide="download" aria-hidden="true" width="16" height="16"></i> Export Action Plan (.txt)
+          </button>
+          <button type="button" class="btn-secondary" id="btn-reset-progress" onclick="handleResetProgress(this)">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="bento-two">
+        <div class="tile" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md);">
+            <div>
+              <span class="eyebrow">Your Current Tier</span>
+              <h3 id="mastery-tier-title">Level 1 · Casual Explorer</h3>
+            </div>
+            <span id="mastery-count-label" style="font-weight: 600; font-variant-numeric: tabular-nums;">0 / 14</span>
+          </div>
+          <div class="progress-track" aria-label="Mastery completion progress">
+            <div class="progress-fill" id="mastery-progress-fill"></div>
+          </div>
+          <div id="mastery-levels-list" style="display: grid; gap: var(--space-sm);"></div>
+        </div>
+
+        <div class="tile" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="eyebrow">Your Curated Toolkit</span>
+            <h3>Saved AI Stack</h3>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">
+              Bookmark tools from the Directory above to assemble a lean, focused stack instead of chasing every new release.
+            </p>
+          </div>
+          <div id="saved-stack-container" style="display: grid; gap: var(--space-sm);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER ATTRIBUTION -->
+    <footer class="sources-footer">
+      <strong>Source Basis</strong>
+      <p>
+        Synthesized directly from the 21 Futurepedia video transcripts in this notebook: <em>7 Hidden Google AI Tools You Won’t Believe are Free</em>, <em>9 Free AI Agent Skills You NEED to Install Now</em>, <em>A Complete Guide to the New Claude Design</em>, <em>AI Has Changed Completely: Here’s What Matters in 2026</em>, <em>ChatGPT Image 2.5 Is The New King</em>, <em>ChatGPT Work Completely Changes How You Use ChatGPT</em>, <em>ChatGPT Work Is More Powerful Than You Think</em>, <em>ChatGPT Work’s Most Overlooked (And Useful) Feature</em>, <em>Claude Chat vs Cowork vs Code</em>, <em>Claude Design Just Unlocked AI Motion Graphics</em>, <em>Claude Makes 3D Animations Easy Now</em>, <em>Claude Makes a New Kind of Video</em>, <em>Every New Google AI Update in One Video</em>, <em>Full Claude Code Tutorial for Non-Technical Beginners in 2026</em>, <em>Full Claude Tutorial: Beginner to Advanced</em>, <em>Google Gemini Released a Hidden Superpower</em>, <em>How to Create Lifelike Cinematic AI Videos in 2026</em>, <em>How to Get AI to Recommend Your Business | AEO in 2026</em>, <em>How to Solve the Biggest Problem with AI</em>, <em>How to Use Google Gemini Better Than 99% of People</em>, <em>How to Use NotebookLM Better than 99% of People</em>, <em>I Created the Same Animation in Every AI Video Generator</em>, <em>I Found the Best AI Meeting Assistant | Granola AI</em>, <em>I Pushed GPT-6 Astra’s Computer Use to Its Limits</em>, <em>I Tested OpenAI’s New Personal Assistant Agent: DOTS</em>, <em>Is Kling 3.0 Actually the Best?</em>, <em>Master the NEW Gemini Notebook</em>, <em>Nano Banana Finally Dethroned: GPT-Image 2.0</em>, <em>NotebookLM’s Brand New Feature Generates Shorts With One Click</em>, <em>Simple System for Better Websites with Claude Design</em>, <em>The 3 Most Powerful Claude Features Beginners Don’t Know About</em>, <em>The 7 Levels of AI User</em>, <em>The Most Anticipated Gemini Feature is Here</em>, <em>The Simple 3-Step System to Do Anything with AI</em>, and <em>The Ultimate Image Generator Showdown</em>.
+      </p>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA CATALOGS (All strings use backtick template literals for safety)
+       ========================================================================= */
+    const TOOLS = [
+      {
+        id: `chatgpt-work`,
+        name: `ChatGPT Work & Sites`,
+        category: `ecosystem`,
+        categoryLabel: `Core Ecosystem`,
+        pricing: `paid`,
+        pricingLabel: `Paid Plans`,
+        badge: `Agentic Mode`,
+        summary: `Shifts ChatGPT from conversational Q&A to an autonomous worker with local folder access, scheduled workflows, and live hosted web apps.`,
+        access: `ChatGPT Desktop, Web, and Mobile (Work tab); hosted apps live at chatgpt.site`,
+        strengths: [
+          `Organizes messy local folders into clean sub-folders and spreadsheets via the desktop app`,
+          `Builds full interactive websites with persistent storage, auth, and analytics under Sites`,
+          `Scheduled Tasks automate Skills daily or weekly (cloud tasks run even when computer is off)`,
+          `Includes in-app browser, Chrome use, Computer use, and editable Writing/Code Blocks`
+        ],
+        caveats: [
+          `Local file tasks and Remotion/desktop plugins require the desktop app with the computer left on`,
+          `Long autonomous runs can take 10–14+ minutes per complex build`
+        ]
+      },
+      {
+        id: `chatgpt-dots`,
+        name: `OpenAI DOTS`,
+        category: `coding-agents`,
+        categoryLabel: `Agents & Vibe Coding`,
+        pricing: `paid`,
+        pricingLabel: `Paid Plans`,
+        badge: `New`,
+        summary: `OpenAI’s persistent personal assistant agent with a Notion-like Scratchpad and Pages workspace to coordinate projects across tools.`,
+        access: `ChatGPT DOTS workspace`,
+        strengths: [
+          `Maintains structured Scratchpad & subpages so long-running project context never gets lost in a single chat thread`,
+          `Accesses your ChatGPT Skills, Codex, and tools simultaneously to move deliverables forward`,
+          `Brings decisions to you at checkpoints rather than requiring constant micro-prompting`
+        ],
+        caveats: [
+          `Best suited for ongoing multi-stage projects rather than quick one-off questions`
+        ]
+      },
+      {
+        id: `codex`,
+        name: `OpenAI Codex`,
+        category: `coding-agents`,
+        categoryLabel: `Agents & Vibe Coding`,
+        pricing: `free`,
+        pricingLabel: `Free Tier & Paid`,
+        badge: `Vibe Coding`,
+        summary: `Agentic software builder accessible inside the ChatGPT desktop app (even on the free plan) with generous usage limits.`,
+        access: `ChatGPT Desktop app (Codex switcher) & web`,
+        strengths: [
+          `One-shot full internal apps, dashboards, Kanban boards, and interactive media viewers`,
+          `Higher usage limits than Claude Code for heavy iterative building`,
+          `Can inspect and test apps via Computer Use (e.g., testing a Premiere Pro plugin directly)`
+        ],
+        caveats: [
+          `More code-oriented interface than Work, though non-technical users can still prompt in plain English`
+        ]
+      },
+      {
+        id: `claude-chat-cowork`,
+        name: `Claude Chat & Cowork`,
+        category: `ecosystem`,
+        categoryLabel: `Core Ecosystem`,
+        pricing: `free`,
+        pricingLabel: `Free & Pro/Max`,
+        badge: `Top Writer`,
+        summary: `Paired thinking partner (Chat) and desktop task delegator (Cowork) powered by Projects, persistent memory, Connectors, and Skills.`,
+        access: `Claude Web & Desktop App (Chat / Cowork tabs)`,
+        strengths: [
+          `Best-in-class natural writing voice, hooks, critiques, and style matching`,
+          `Projects combine custom instructions, knowledge files, and automatic cross-chat memory`,
+          `Connectors link directly to Granola, Asana, Gmail, Slack, Google Drive, and Gamma`,
+          `Artifacts create shareable interactive dashboards, calculators, and games in a side panel`
+        ],
+        caveats: [
+          `Pro plan hits usage limits faster than Codex on heavy multi-file builds`,
+          `Auto-saved Project memory should be reviewed occasionally so finished tasks are retired`
+        ]
+      },
+      {
+        id: `claude-code`,
+        name: `Claude Code`,
+        category: `coding-agents`,
+        categoryLabel: `Agents & Vibe Coding`,
+        pricing: `paid`,
+        pricingLabel: `Pro / Max Plans`,
+        badge: `Builder Leader`,
+        summary: `Anthropic’s flagship agentic engineering surface with Plan Mode (built-in context interview), self-debugging, and MCP integrations.`,
+        access: `Claude Desktop App (Code tab) & CLI`,
+        strengths: [
+          `Plan Mode asks clarifying questions before writing a line of code, then tests and debugs autonomously`,
+          `Connects to MCPs like Context7 (current docs for 50+ frameworks) and Stripe for payments`,
+          `Builds Chrome extensions, mobile apps, games, and workflow tools from plain English`
+        ],
+        caveats: [
+          `Consumes subscription usage limits quickly during large multi-iteration sessions`
+        ]
+      },
+      {
+        id: `claude-design`,
+        name: `Claude Design`,
+        category: `media`,
+        categoryLabel: `Image & Video`,
+        pricing: `paid`,
+        pricingLabel: `Paid Claude Plans`,
+        badge: `New`,
+        summary: `Dedicated design & motion graphics studio with brand Design Systems, inline visual editing, Tweaks, 3D exports, and MP4 animations.`,
+        access: `claude.ai/design or Claude Desktop sidebar`,
+        strengths: [
+          `Extracts a full reusable Design System (colors, typography, badges, voice) from a logo or URL`,
+          `Inline editing of text, spacing, and fonts plus Annotate-to-edit and experimental Tweaks panel`,
+          `Exports directly to Claude Code (zip/prompt), PowerPoint, PDF, Canva, 3D assets, or MP4`,
+          `Creates talking-head motion graphics synced to timestamped transcripts with reserved speaker space`
+        ],
+        caveats: [
+          `Defaults to heavy on-screen text unless prompted to "use text minimally"; not built for faceless explainer cartoons`
+        ]
+      },
+      {
+        id: `gemini-notebook`,
+        name: `Gemini Notebook (NotebookLM)`,
+        category: `ecosystem`,
+        categoryLabel: `Core Ecosystem`,
+        pricing: `free`,
+        pricingLabel: `Free & Pro/Ultra`,
+        badge: `Top Research Tool`,
+        summary: `Google’s source-grounded RAG workspace (up to 50 sources per notebook, 100 notebooks free) with forced inline citations and Studio media outputs.`,
+        access: `notebook.google.com & integrated inside Gemini app`,
+        strengths: [
+          `Ingests PDFs, Google Docs/Sheets (live-syncing), websites, and up to 25+ YouTube transcripts at once`,
+          `Forces clickable inline citations to drastically reduce hallucinations`,
+          `Studio Panel generates Audio Deep Dives, Short Video Overviews (4-sec Nano Banana 2 Lite visuals), Infographics, Slide Decks (with Revise), Mind Maps, Flashcards, Quizzes, and Data Tables`,
+          `Auto-syncs directly into Gemini chats and custom Gems`
+        ],
+        caveats: [
+          `Siloed to one notebook at a time inside NotebookLM itself; use the Gemini app to query multiple notebooks plus live web search`,
+          `Cinematic Video Overviews require the Ultra plan`
+        ]
+      },
+      {
+        id: `gemini-app`,
+        name: `Google Gemini & Gems`,
+        category: `ecosystem`,
+        categoryLabel: `Core Ecosystem`,
+        pricing: `free`,
+        pricingLabel: `Free & Pro/Ultra`,
+        badge: `Multimodal`,
+        summary: `Multimodal reasoning assistant with native YouTube video analysis, Canvas coding, Deep Research, and NotebookLM-powered Gems.`,
+        access: `gemini.google.com & Google Workspace side panel`,
+        strengths: [
+          `Attaches multiple NotebookLM notebooks at once and combines them with live web search and creative hooks`,
+          `Best native YouTube integration — paste links to analyze full videos or extract timestamped transcripts`,
+          `Gems act as reusable specialized brains (e.g., YouTube Strategist) that auto-update as your Notebook grows`,
+          `Includes Thinking & DeepThink reasoning modes, Canvas apps, and Guided Learning`
+        ],
+        caveats: [
+          `Free tier restricts Thinking usage; built-in Veo video generation has strict daily caps even on paid plans`
+        ]
+      },
+      {
+        id: `google-ai-studio`,
+        name: `Google AI Studio (Build Tab)`,
+        category: `google-hidden`,
+        categoryLabel: `Hidden Google Tool`,
+        pricing: `free`,
+        pricingLabel: `100% Free ($300 Cloud Credit)`,
+        badge: `Hidden Gem`,
+        summary: `Fastest free way to vibe-code full internal tools, dashboards, camera-interactive 3D apps, and sheet-music players from one prompt.`,
+        access: `aistudio.google.com (Build tab)`,
+        strengths: [
+          `Builds functional tools in ~30 seconds (e.g., YouTube Insight Pro comment sentiment dashboard)`,
+          `Tap into Maps, live camera hand-tracking, sign language recognition, voice, and image generation`,
+          `Deploy publicly via Google Cloud’s free $300 starter credit tier`
+        ],
+        caveats: [
+          `Best suited for personal or internal team tools rather than high-traffic public SaaS launches`
+        ]
+      },
+      {
+        id: `opal`,
+        name: `Google Opal`,
+        category: `google-hidden`,
+        categoryLabel: `Hidden Google Tool`,
+        pricing: `free`,
+        pricingLabel: `Free in Google Labs`,
+        badge: `Hidden Gem`,
+        summary: `Free visual node-based AI workflow builder (an easier n8n alternative) where a single prompt generates the entire multi-step pipeline.`,
+        access: `Google Labs (plus Opal-based Gems inside paid Gemini)`,
+        strengths: [
+          `Generates a full multi-node workflow (scrape, summarize, synthesize) from one plain-English prompt`,
+          `Includes a smart Agent step that inspects your goal and auto-calls Veo or web search`,
+          `Click any node to inspect or rewrite its underlying prompt and tools visually`
+        ],
+        caveats: [
+          `Occasional step inputs (like missing URLs) need quick manual paste; Opal Gems inside Gemini require a paid plan`
+        ]
+      },
+      {
+        id: `pomelli`,
+        name: `Google Pomelli`,
+        category: `google-hidden`,
+        categoryLabel: `Hidden Google Tool`,
+        pricing: `free`,
+        pricingLabel: `Free in Google Labs`,
+        badge: `Hidden Gem`,
+        summary: `Drop in any website URL to extract a complete Business DNA profile and generate editable, animatable social media campaigns.`,
+        access: `Google Labs homepage`,
+        strengths: [
+          `Automatically captures logo, primary font, brand colors, tone of voice, and product assets`,
+          `Generates multiple campaign concepts, copy, layout fixes, and subtle motion animations`,
+          `Exports a full structured JSON of your Business DNA for reuse`
+        ],
+        caveats: [
+          `Extracted color palettes can be noisy on eccentric sites and benefit from quick manual pruning`
+        ]
+      },
+      {
+        id: `stitch`,
+        name: `Google Stitch`,
+        category: `google-hidden`,
+        categoryLabel: `Hidden Google Tool`,
+        pricing: `free`,
+        pricingLabel: `Free in Google Labs`,
+        badge: `Hidden Gem`,
+        summary: `Prompt-to-UI Figma-style design canvas that turns text prompts or competitor screenshots into multi-page web/mobile prototypes and code.`,
+        access: `Google Labs`,
+        strengths: [
+          `Run parallel theme variations simultaneously (e.g., red, purple, yellow themes + light/dark mode toggle)`,
+          `Upload any reference screenshot (e.g., Zillow) and re-skin it into a new domain (Mars Real Estate)`,
+          `One-click Export Code or "Build with AI Studio" to turn static UI screens into live functioning apps`
+        ],
+        caveats: [
+          `Buttons beyond the generated screens require follow-up wiring inside AI Studio`
+        ]
+      },
+      {
+        id: `antigravity-workspace`,
+        name: `Antigravity & Workspace Studio`,
+        category: `google-hidden`,
+        categoryLabel: `Hidden Google Tool`,
+        pricing: `free`,
+        pricingLabel: `Free & Paid Google`,
+        badge: `2026 Update`,
+        summary: `Google’s new agentic coding platform (Antigravity) alongside Workspace Studio automations across Gmail, Sheets, Drive, Flow, and Docs Audio.`,
+        access: `Google Workspace & Labs`,
+        strengths: [
+          `Antigravity’s 2026 update makes it competitive with Claude Code and Codex for vibe coding`,
+          `Workspace Studio automates routine Gmail, Calendar, Drive, and Sheets tasks`,
+          `Google Docs offers 1-click "Listen to document summary"; Flow supports drawing edits & character ingredients`
+        ],
+        caveats: [
+          `Antigravity is newer and less battle-tested than Claude Code and Codex`
+        ]
+      },
+      {
+        id: `chatgpt-image-25`,
+        name: `ChatGPT Image 2.5 (Flare & Sunburst)`,
+        category: `media`,
+        categoryLabel: `Image & Video`,
+        pricing: `paid`,
+        pricingLabel: `ChatGPT & API`,
+        badge: `Overall #1`,
+        summary: `Dual image models (fast Flare + high-detail Sunburst) leading the market in dense infographics, Astra research-before-draw, and photorealism.`,
+        access: `ChatGPT Images sidebar, normal chat, or OpenAI API`,
+        strengths: [
+          `Can spend 4–8 minutes researching via Astra before generating complex fact-checked infographics`,
+          `Best-in-class text accuracy, character sheets, style transfer, and complex transparent PNGs`,
+          `Supports Sketch-to-Image, click-to-comment edits, and quick aspect-ratio switching`
+        ],
+        caveats: [
+          `Struggles with exact analog clock times (8:22 renders ~8:10), repeating-texture noise artifacts, and unrequested corner text`,
+          `Repeated edits on thumbnails can degrade human facial likeness`
+        ]
+      },
+      {
+        id: `nano-banana-21`,
+        name: `Nano Banana 2.1 / Pro / 2 Lite`,
+        category: `media`,
+        categoryLabel: `Image & Video`,
+        pricing: `free`,
+        pricingLabel: `Gemini & API`,
+        badge: `#1 Character Consistency`,
+        summary: `Google’s image family: 2.1 wins human character consistency across scenes; 2 Lite generates visuals in 4 seconds for NotebookLM Shorts.`,
+        access: `Gemini app, NotebookLM, Higgsfield, Artlist`,
+        strengths: [
+          `Ranked #1 in Futurepedia’s showdown for keeping real or AI human faces natural and consistent across multiple shots`,
+          `Strong natural-language image editing and fast generation (4 seconds on 2 Lite)`,
+          `Tied near the top on unique creative prompt challenges`
+        ],
+        caveats: [
+          `Dense multi-paragraph infographics still show occasional garbled or duplicated text compared to ChatGPT Image 2.5`
+        ]
+      },
+      {
+        id: `seedream-flux`,
+        name: `Seedream 5.0 Pro & Flux 3`,
+        category: `media`,
+        categoryLabel: `Image & Video`,
+        pricing: `paid`,
+        pricingLabel: `API / Aggregators`,
+        badge: `Specialists`,
+        summary: `Strong contenders in Futurepedia’s image showdown — Seedream 5.0 Pro excels at repeated thumbnail edits; Flux 3 excels at targeted edits.`,
+        access: `Multi-model platforms (Higgsfield, Freepik, API)`,
+        strengths: [
+          `Seedream 5.0 Pro won 6 showdown categories and preserved human faces better than ChatGPT during repeated thumbnail edits`,
+          `Flux 3 won 2 targeted image-editing challenges`
+        ],
+        caveats: [
+          `Both trailed ChatGPT Image 2.5 and Nano Banana 2.1 on dense text-heavy infographics`
+        ]
+      },
+      {
+        id: `veo-kling-video`,
+        name: `Veo 3.1, Kling 3.0, Sora 2 & Grok Imagine`,
+        category: `media`,
+        categoryLabel: `Image & Video`,
+        pricing: `paid`,
+        pricingLabel: `Paid / Credits`,
+        badge: `Frontier Video`,
+        summary: `Top 4 AI video models tested across 9 competitors — best used together depending on dialogue, motion complexity, and prompt leniency.`,
+        access: `Gemini (Veo), Higgsfield, Artlist AI Toolkit, Grok`,
+        strengths: [
+          `Veo 3.1: Leads synced dialogue, emotion, and matching sound effects`,
+          `Kling 3.0 / 2.6: Unmatched cinematic camera movement and passes shots Veo censors`,
+          `Sora 2: Realistic physics and debris interaction (though blocks human image uploads)`,
+          `Grok Imagine: Major surprise winner across multiple benchmark challenges (now inside Artlist)`
+        ],
+        caveats: [
+          `No single video generator wins every shot; creators routinely mix Veo 3.1 + Kling 3.0 + Grok Imagine`
+        ]
+      },
+      {
+        id: `higgsfield-artlist`,
+        name: `Higgsfield & Artlist AI Toolkit`,
+        category: `media`,
+        categoryLabel: `Image & Video`,
+        pricing: `paid`,
+        pricingLabel: `Subscription`,
+        badge: `Multi-Model Studio`,
+        summary: `Unified creative studios letting you run one prompt simultaneously across GPT Image, Nano Banana, Veo 3.1, Kling, Sora, and Grok.`,
+        access: `Higgsfield & Artlist AI Toolkit web platforms`,
+        strengths: [
+          `Eliminates 10 open browser tabs and separate subscriptions for creative production`,
+          `Run 4–20 image variations in parallel and feed the winner straight into the best video model`,
+          `Artlist includes proprietary image models trained on real cinematography footage`
+        ],
+        caveats: [
+          `Extra subscription unnecessary if you only generate occasional one-off images inside ChatGPT or Gemini`
+        ]
+      },
+      {
+        id: `suno-lyria`,
+        name: `Suno & Google Lyria 3`,
+        category: `media`,
+        categoryLabel: `Image & Video`,
+        pricing: `free`,
+        pricingLabel: `Free Tier & Paid`,
+        badge: `Music AI`,
+        summary: `Full-song music generation platforms — Suno for standalone studio quality, and Google’s Lyria 3 for natural-language song editing.`,
+        access: `Suno & Google Gemini / Lyria music platform`,
+        strengths: [
+          `Generates complete multi-instrument tracks and vocals from simple descriptions`,
+          `Lyria 3 lets you revise sections of generated songs using plain natural language`
+        ],
+        caveats: [
+          `Lyria’s 15-second music video generation uses heavy credits with underwhelming visual polish`
+        ]
+      },
+      {
+        id: `manus`,
+        name: `Manus AI Agent`,
+        category: `coding-agents`,
+        categoryLabel: `Agents & Vibe Coding`,
+        pricing: `paid`,
+        pricingLabel: `Credits / Paid`,
+        badge: `Multi-Model Agent`,
+        summary: `Autonomous orchestrator that plans multi-step research, mines YouTube comments and Reddit, generates B-roll, and delivers interactive sites.`,
+        access: `Manus web platform`,
+        strengths: [
+          `Takes a high-level goal and orchestrates search, image creation, coding, and reporting without back-and-forth`,
+          `Includes an official Skill library featuring a dedicated Skill Creator`,
+          `Can browse listings, filter criteria, fill forms, and add items to carts`
+        ],
+        caveats: [
+          `Runs take several minutes and consume credits; narrow constraints upfront for best results`
+        ]
+      },
+      {
+        id: `granola`,
+        name: `Granola AI`,
+        category: `productivity`,
+        categoryLabel: `Productivity & Ops`,
+        pricing: `free`,
+        pricingLabel: `Free Tier & Paid`,
+        badge: `Zero-Bot Meetings`,
+        summary: `Bot-free meeting assistant that captures notes before, during, and after calls — and feeds directly into Claude and ChatGPT Work.`,
+        access: `Granola desktop app + Claude/ChatGPT connector`,
+        strengths: [
+          `Transcribes meetings locally without dropping an awkward recording bot into client calls`,
+          `Connects via MCP/Connectors so Claude or ChatGPT Work can turn notes into Asana tasks, Kanban boards, or Gmail drafts`
+        ],
+        caveats: [
+          `Most powerful when paired with an ecosystem connector rather than used as a standalone notepad`
+        ]
+      },
+      {
+        id: `wispr-flow`,
+        name: `Wispr Flow`,
+        category: `productivity`,
+        categoryLabel: `Productivity & Ops`,
+        pricing: `free`,
+        pricingLabel: `Free Tier & Paid`,
+        badge: `Voice Dictation`,
+        summary: `Context-aware speech-to-text dictation that automatically cleans up filler words and self-corrections as you speak.`,
+        access: `Wispr Flow desktop/mobile utility`,
+        strengths: [
+          `Understands mid-sentence corrections ("no wait, make that Friday instead") and outputs clean prose`,
+          `Dramatically speeds up dumping rich context into prompts and Context Interviews`
+        ],
+        caveats: [
+          `Requires microphone permissions across active desktop apps`
+        ]
+      },
+      {
+        id: `n8n`,
+        name: `n8n Automation`,
+        category: `productivity`,
+        categoryLabel: `Productivity & Ops`,
+        pricing: `free`,
+        pricingLabel: `Self-Host Free / $20+ Cloud`,
+        badge: `Deep Automation`,
+        summary: `Node-based workflow engine for heavy-duty scheduled pipelines like automated newsletter synthesis and API orchestration.`,
+        access: `n8n Cloud or self-hosted (e.g., Hostinger)`,
+        strengths: [
+          `Maximum control over complex custom agentic automations and API webhooks`,
+          `Self-hosting avoids the $20+/month cloud subscription cost`
+        ],
+        caveats: [
+          `Significantly steeper technical learning curve than Opal, ChatGPT Work Scheduled Tasks, or Workspace Studio`
+        ]
+      },
+      {
+        id: `hubspot-aeo`,
+        name: `AEO Visibility & Citation Trackers`,
+        category: `productivity`,
+        categoryLabel: `Productivity & Ops`,
+        pricing: `free`,
+        pricingLabel: `Free Grader & HubSpot Suite`,
+        badge: `AEO 2026`,
+        summary: `Tracks how ChatGPT, Gemini, and Perplexity describe your brand, which sources they cite, and what content gaps to close.`,
+        access: `HubSpot AEO dashboard`,
+        strengths: [
+          `Runs buyer-journey prompts daily across LLMs to benchmark visibility and sentiment vs. competitors`,
+          `Breaks down exact citation domains (e.g., 35% listicles, YouTube, peers) and recommends exact article titles to publish`
+        ],
+        caveats: [
+          `Requires pairing insights with real content creation and third-party outreach to move citations`
+        ]
+      }
+    ];
+
+    const ECO_MATRIX = [
+      {
+        dim: `Primary Superpower`,
+        chatgpt: `Broadest all-in-one app: Work agent, live Sites, Scheduled Tasks, Image 2.5, voice mode`,
+        claude: `Most natural writing, nuanced critique, design craft (Claude Design), and top coding agent`,
+        gemini: `Native Google Workspace + YouTube video analysis + NotebookLM source-grounded RAG`
+      },
+      {
+        dim: `Autonomous Worker`,
+        chatgpt: `ChatGPT Work (desktop local files + cloud browser + hours-long checklists)`,
+        claude: `Claude Cowork (desktop & Max plan assistant delivering finished docs/folders)`,
+        gemini: `Workspace Studio + Opal node workflows + Deep Research`
+      },
+      {
+        dim: `Vibe Coding Builder`,
+        chatgpt: `Codex (high rate limits, free-plan access) + Work Sites (chatgpt.site)`,
+        claude: `Claude Code (Plan Mode context interview + Context7/Stripe MCPs) + Design-to-Code`,
+        gemini: `Google AI Studio (Build Tab, free) + Stitch-to-Studio + Antigravity`
+      },
+      {
+        dim: `Persistent Knowledge`,
+        chatgpt: `Projects + DOTS Scratchpad & Notion-like Pages`,
+        claude: `Projects (Custom Instructions + Knowledge Files + Auto-Memory across chats)`,
+        gemini: `Gemini Notebooks (auto-synced with NotebookLM, up to 50 large sources/notebook)`
+      },
+      {
+        dim: `Reusable Workflows`,
+        chatgpt: `Skills (portable from Claude via download) + Scheduled Tasks`,
+        claude: `Skills ("Package this as a skill") + 12+ Community/Chat Skills + Connectors`,
+        gemini: `Gems (reusable specialized brains) + Opal-based Gems (paid)`
+      },
+      {
+        dim: `Live Side-Panel Canvas`,
+        chatgpt: `Canvas + Writing Blocks (editable inline Gmail) & Code Blocks (Kanban, calculators)`,
+        claude: `Artifacts (shareable public URLs for dashboards, games, expense trackers)`,
+        gemini: `Canvas (live code apps, script editing, analytics dashboards grounded in Notebooks)`
+      },
+      {
+        dim: `Image & Video Built-in`,
+        chatgpt: `ChatGPT Image 2.5 (Flare/Sunburst) — #1 infographics & Astra research-before-draw`,
+        claude: `Claude Design — brand Design Systems, 3D exports & transcript-synced MP4 motion graphics`,
+        gemini: `Nano Banana 2.1 (#1 character consistency) + Veo 3.1 (limited daily clips) + Lyria 3 music`
+      }
+    ];
+
+    const ECO_RECOMMENDATIONS = {
+      all: {
+        title: `Pick one ecosystem and go deep for 60 days`,
+        body: `All three ecosystems share parallel features (Projects, Skills/Gems, Canvas/Artifacts, Vibe Coders). A beginner who masters one ecosystem deeply outperforms someone hopping shallowly across ten tools. Once you build your workflow in one, switching later is easy.`
+      },
+      chatgpt: {
+        title: `Recommended Primary: ChatGPT (Plus / Pro + Desktop App)`,
+        body: `Choose ChatGPT if you want the broadest single subscription: Work’s scheduled cloud tasks, persistent hosted apps at chatgpt.site, Codex with generous coding limits, DOTS Scratchpad, and ChatGPT Image 2.5 (the top model for infographics and complex text).`
+      },
+      claude: {
+        title: `Recommended Primary: Claude (Pro / Max + Desktop App)`,
+        body: `Choose Claude if your work centers on writing, strategy, product design, or building custom tools. Projects + Skills + Granola/Asana Connectors give unmatched writing nuance, while Claude Code and Claude Design deliver top-tier engineering and on-brand motion graphics.`
+      },
+      gemini: {
+        title: `Recommended Primary: Google Gemini + NotebookLM`,
+        body: `Choose Gemini if you live in Gmail, Drive, Docs, and YouTube, or do heavy research. Linking Gemini Notebooks (up to 50 grounded sources each) to custom Gems gives you zero-hallucination retrieval paired with live web search, Nano Banana 2.1, and free AI Studio / Opal builders.`
+      }
+    };
+
+    const MODEL_ADVISOR = {
+      infographic: {
+        winner: `ChatGPT Image 2.5 (Sunburst / ChatGPT Web)`,
+        runnerUp: `GPT Image 2 / Nano Banana 2.1`,
+        tip: `In ChatGPT Web, Image 2.5 uses Astra to research for 4–8 minutes before drawing, yielding virtually error-free dense infographics and comparison charts. Watch out for occasional random corner text.`
+      },
+      character: {
+        winner: `Nano Banana 2.1`,
+        runnerUp: `ChatGPT Image 2.5 (best for character sheets)`,
+        tip: `Futurepedia’s showdown crowned Nano Banana 2.1 the winner for maintaining natural human facial consistency across multiple scenes, while ChatGPT Image 2.5 dominated stylized multi-angle character sheets.`
+      },
+      thumbnail: {
+        winner: `Seedream 5.0 Pro (for repeated edits) / ChatGPT Image 2.5 (initial layer)`,
+        runnerUp: `Flux 3 Image`,
+        tip: `ChatGPT Image 2.5 nails initial generation and background removal (even transparent jellyfish/wings), but repeated conversational edits degrade faces. Switch to Seedream 5.0 Pro for multi-round face edits, or composite layers in Photoshop.`
+      },
+      photoreal: {
+        winner: `ChatGPT Image 2.5 (Sunburst)`,
+        runnerUp: `Nano Banana 2.1`,
+        tip: `Include the exact keyword "photorealism" in your prompt — Futurepedia’s tests showed it dramatically improves skin texture, lighting, and crowd realism compared to generic "realistic photo" tags.`
+      },
+      'video-dialogue': {
+        winner: `Google Veo 3.1`,
+        runnerUp: `Kling 3.0`,
+        tip: `Veo 3.1 leads at generating synchronized dialogue with prompted emotions and matching sound effects in one pass. If Veo censors a prompt, route that specific shot to Kling 3.0 via Higgsfield or Artlist.`
+      },
+      'video-action': {
+        winner: `Kling 3.0 & Grok Imagine`,
+        runnerUp: `Sora 2 (for non-human physics/debris)`,
+        tip: `Grok Imagine surprised by winning multiple animation challenges, while Kling 3.0 handles complex breakdancing and camera moves cleanly. Sora 2 excels at physics and jumping over debris, though it blocks human image inputs.`
+      },
+      'motion-graphics': {
+        winner: `Claude Design (for talking-head sync) / Remotion & Hyperframes (video-by-code)`,
+        runnerUp: `JavaScript Canvas + SFX Explainers (86 styles)`,
+        tip: `In Claude Design, paste a timestamped transcript (pulled via Gemini), upload your Design System, and specify "use text minimally" + leave space for your talking head. Use Remotion for React icon animations and Hyperframes for smooth HTML map zooms.`
+      }
+    };
+
+    const SKILLS = [
+      {
+        name: `NVIDIA Skill Inspector`,
+        tag: `Security First`,
+        compat: `Claude Cowork / Code · ChatGPT Work · Codex`,
+        desc: `Scans third-party GitHub skills before installation for hidden prompt injections, exposed API keys, or unintended script actions.`,
+        tip: `Run this first on every external skill link. Use judgment on minor flags, and remember a clean scan is a strong filter rather than a 100% guarantee.`,
+        prompt: `Run Skill Inspector on this GitHub skill repo and summarize any security risks before I install it: [PASTE GITHUB URL]`
+      },
+      {
+        name: `Last 30 Days`,
+        tag: `Live Research`,
+        compat: `ChatGPT Work · Codex · Claude Code · OpenClaw`,
+        desc: `Searches real discussions across YouTube transcripts, Reddit, Hacker News, Polymarket, and GitHub, then scores and synthesizes what people actually say.`,
+        tip: `Futurepedia’s "Last 30 Days Upstream" pattern pipes the buried raw posts and unconventional takes into an interactive site so gold isn’t lost in the summary.`,
+        prompt: `Install this skill from GitHub using its setup instructions, then run @last30days on: [TOPIC]`
+      },
+      {
+        name: `Humanizer`,
+        tag: `Writing Quality`,
+        compat: `Claude Cowork · ChatGPT Work · Codex`,
+        desc: `Strips obvious AI writing tells — like "it’s not X, it’s Y" framing, generic punchy closers, and robotic cadence — and shows every edit made.`,
+        tip: `Use it as a baseline, then feed 3–5 examples of your own writing so it adapts specifically to your personal voice.`,
+        prompt: `Rewrite this draft using @humanizer to remove AI phrasing patterns and explain the key changes you made.`
+      },
+      {
+        name: `Claude Video`,
+        tag: `Multimodal Vision`,
+        compat: `Claude · ChatGPT Work · Codex`,
+        desc: `Watches videos from URLs (including Instagram reels) or local files, extracts frames to read on-screen instructions, and falls back to OpenAI Whisper audio transcription if no captions exist.`,
+        tip: `Free to run on captioned videos; add an OpenAI API key during setup only if you need audio transcription fallback.`,
+        prompt: `Use @claude-video to watch this link, read all on-screen steps and timings, and output the complete structured guide: [VIDEO LINK]`
+      },
+      {
+        name: `Remotion & Hyperframes`,
+        tag: `Video by Code`,
+        compat: `Claude Code · ChatGPT Work Desktop · Codex`,
+        desc: `Teaches your agent to generate motion graphics, data visualizations, and map animations via code (Remotion = React + Remotion Maps; Hyperframes = HTML/web animations).`,
+        tip: `Futurepedia found Remotion stronger for crisp icon/studio motion graphics and Hyperframes smoother for Utah-style highway map camera zooms.`,
+        prompt: `Use @remotion (or @hyperframes) to build a 15-second 1080p motion graphic explaining [CONCEPT] with smooth camera pacing.`
+      },
+      {
+        name: `Superpowers`,
+        tag: `Dev Playbook`,
+        compat: `Claude Code · Codex · Agentic IDEs`,
+        desc: `A full software engineering workflow skill that automatically guides brainstorming, architectural planning, feature implementation, testing, and debugging.`,
+        tip: `Once installed, your agent invokes relevant Superpowers steps automatically during normal coding prompts.`,
+        prompt: `Install Superpowers from GitHub and follow its brainstorm -> plan -> implement -> test workflow for this app: [IDEA]`
+      },
+      {
+        name: `Gstack (by Garry Tan)`,
+        tag: `Product & Ship`,
+        compat: `Claude Code · Codex`,
+        desc: `Suite of product, engineering, and shipping skills built by the Y Combinator CEO — challenges product ideas, reviews technical plans, runs browser QA, and preps releases.`,
+        tip: `Pair Gstack with Superpowers: Gstack shines at challenging product assumptions and browser QA; Superpowers shines at structured dev loops.`,
+        prompt: `Use Gstack to challenge this product idea, review the technical architecture, and run browser testing before release.`
+      },
+      {
+        name: `Impeccable (24 Design Commands)`,
+        tag: `Anti-AI Design Slop`,
+        compat: `Claude Code · Codex · ChatGPT Work`,
+        desc: `24 targeted UI commands that turn generic AI-looking pages into distinctive interfaces — including bolder, delight, critique, typography, and motion commands.`,
+        tip: `Run "bolder" to amplify restrained layouts, "delight" for tactile micro-interactions (like a passport stamp animation), and "critique" for a full UX/mobile audit.`,
+        prompt: `Run @impeccable critique on this site, then apply bolder typography/contrast and add one delight micro-interaction.`
+      },
+      {
+        name: `Context7 & Stripe MCPs`,
+        tag: `Live Docs & Payments`,
+        compat: `Claude Code · Codex`,
+        desc: `Context7 injects live, up-to-date documentation for 50+ frameworks (React, Expo, Tailwind, Vercel) so agents don’t hallucinate deprecated APIs; Stripe MCP wires payments cleanly.`,
+        tip: `Always connect Context7 before building web or mobile apps so your agent never relies on outdated training-cutoff syntax.`,
+        prompt: `Verify all framework APIs against Context7 documentation before generating the implementation plan.`
+      }
+    ];
+
+    const MASTERY_LEVELS = [
+      {
+        level: 1,
+        title: `Level 1–2 · Simple ICC Prompting & Context Interviews`,
+        items: [
+          { id: `m1`, text: `Replace vague prompts with Instructions + Context + Constraints (ICC)` },
+          { id: `m2`, text: `End high-stakes prompts with a Context Interview ("Ask me questions first")` }
+        ]
+      },
+      {
+        level: 3,
+        title: `Level 3 · Persistent Context Engineering`,
+        items: [
+          { id: `m3`, text: `Pick ONE primary ecosystem (ChatGPT, Claude, or Gemini) for 60 days` },
+          { id: `m4`, text: `Run a deep business/role Context Interview and save it into a Project or Notebook` }
+        ]
+      },
+      {
+        level: 4,
+        title: `Level 4 · Multi-Tool Stack & Side-Panel Prototyping`,
+        items: [
+          { id: `m5`, text: `Build your first interactive dashboard or tracker in Artifacts or Canvas` },
+          { id: `m6`, text: `Create a source-grounded NotebookLM notebook and run the 3-Prompt Audit` }
+        ]
+      },
+      {
+        level: 5,
+        title: `Level 5 · Repeatable Skills & Scheduled Automations`,
+        items: [
+          { id: `m7`, text: `Package a repeated back-and-forth workflow into a reusable Skill or Gem` },
+          { id: `m8`, text: `Automate a recurring deliverable via Work Scheduled Tasks, Opal, or Workspace Studio` }
+        ]
+      },
+      {
+        level: 6,
+        title: `Level 6 · Vibe Coding Internal Tools`,
+        items: [
+          { id: `m9`, text: `Audit your daily subtasks and build one custom internal tool in Claude Code, Codex, or AI Studio` },
+          { id: `m10`, text: `Connect live external data via Connectors or MCPs (Granola, Asana, Drive, Context7)` }
+        ]
+      },
+      {
+        level: 7,
+        title: `Level 7 · Autonomous Agents & Creative Pipelines`,
+        items: [
+          { id: `m11`, text: `Deploy a persistent live web tool (ChatGPT Sites or AI Studio Cloud) with real workflow data` },
+          { id: `m12`, text: `Apply Impeccable / Design Systems to remove AI slop from user-facing deliverables` },
+          { id: `m13`, text: `Adopt Hallucination Defense: RAG + Confidence Flags + Cross-Model Critique` },
+          { id: `m14`, text: `Optimize public content for AEO 2026 (Q&A structure, listicles, YouTube transcripts)` }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       STATE MANAGEMENT (Persisted via window.notebookAppApi)
+       ========================================================================= */
+    let appState = {
+      search: ``,
+      category: `all`,
+      pricing: `all`,
+      savedOnly: false,
+      selectedToolId: `chatgpt-work`,
+      savedTools: [],
+      completedMilestones: [],
+      ecoFocus: `all`,
+      benchMode: `image`,
+      labRightMode: `audit`
+    };
+
+    let benchChartInstance = null;
+    let aeoChartInstance = null;
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            savedTools: appState.savedTools,
+            completedMilestones: appState.completedMilestones,
+            selectedToolId: appState.selectedToolId,
+            ecoFocus: appState.ecoFocus,
+            benchMode: appState.benchMode
+          });
+        }
+      } catch (err) {
+        // Ignore persistence errors silently in non-hosted preview
+      }
+    }
+
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.savedTools)) appState.savedTools = saved.savedTools;
+            if (Array.isArray(saved.completedMilestones)) appState.completedMilestones = saved.completedMilestones;
+            if (typeof saved.selectedToolId === `string`) appState.selectedToolId = saved.selectedToolId;
+            if (typeof saved.ecoFocus === `string`) appState.ecoFocus = saved.ecoFocus;
+            if (typeof saved.benchMode === `string`) appState.benchMode = saved.benchMode;
+          }
+        }
+      } catch (err) {
+        // Ignore if unavailable
+      }
+    }
+
+    /* =========================================================================
+       SECTION 1: DIRECTORY & INSPECTOR
+       ========================================================================= */
+    function getFilteredTools() {
+      const q = appState.search.trim().toLowerCase();
+      return TOOLS.filter(function(t) {
+        if (appState.category !== `all` && t.category !== appState.category) return false;
+        if (appState.pricing !== `all` && t.pricing !== appState.pricing) return false;
+        if (appState.savedOnly && !appState.savedTools.includes(t.id)) return false;
+        if (q) {
+          const haystack = [t.name, t.categoryLabel, t.summary, t.access]
+            .concat(t.strengths, t.caveats)
+            .join(` `).toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderDirectory() {
+      const container = document.getElementById(`tool-cards-container`);
+      if (!container) return;
+
+      const filtered = getFilteredTools();
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-tile" style="grid-column: 1 / -1;">
+            <strong>No matching tools found</strong>
+            <p style="color: var(--on-surface-variant); max-width: 40ch;">Your current search or saved-stack filter returned zero tools. Reset filters to view all 24 platforms.</p>
+            <button type="button" class="btn-primary" onclick="resetDirectoryFilters()">Show All 24 Tools</button>
+          </div>
+        `;
+      } else {
+        if (!filtered.some(function(t) { return t.id === appState.selectedToolId; })) {
+          appState.selectedToolId = filtered[0].id;
+        }
+        container.innerHTML = filtered.map(function(t) {
+          const isSelected = t.id === appState.selectedToolId;
+          const isSaved = appState.savedTools.includes(t.id);
+          return `
+            <div class="tool-card ${isSelected ? `is-selected` : ``}" role="button" tabindex="0" onclick="selectTool('${t.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTool('${t.id}');}">
+              <div>
+                <div class="tool-card-top">
+                  <span class="chip ${t.pricing === `free` ? `positive` : `neutral`}">${t.pricingLabel}</span>
+                  <button type="button" class="bookmark-btn ${isSaved ? `is-saved` : ``}" aria-label="${isSaved ? `Remove from saved stack` : `Save to stack`}" aria-pressed="${isSaved}" onclick="event.stopPropagation(); toggleSaveTool('${t.id}')">
+                    <i data-lucide="bookmark" aria-hidden="true" width="16" height="16"></i>
+                  </button>
+                </div>
+                <div style="margin-top: var(--space-sm);">
+                  <div class="eyebrow" style="margin-bottom: 2px;">${t.categoryLabel} · ${t.badge}</div>
+                  <div class="tool-card-title">${t.name}</div>
+                  <p class="tool-card-desc">${t.summary}</p>
+                </div>
+              </div>
+              <div class="tool-card-footer">
+                <span style="font-size: var(--caption-size); color: var(--on-surface-variant);">${t.access.split(`;`)[0]}</span>
+                <span class="link-more">Inspect</span>
+              </div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      renderInspector();
+      updateSavedCounters();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderInspector() {
+      const panel = document.getElementById(`tool-inspector`);
+      if (!panel) return;
+      const tool = TOOLS.find(function(t) { return t.id === appState.selectedToolId; }) || TOOLS[0];
+      if (!tool) return;
+      const isSaved = appState.savedTools.includes(tool.id);
+
+      panel.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+          <div>
+            <span class="eyebrow">${tool.categoryLabel} · ${tool.badge}</span>
+            <h3 style="font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em;">${tool.name}</h3>
+          </div>
+          <span class="chip ${tool.pricing === `free` ? `positive` : `neutral`}">${tool.pricingLabel}</span>
+        </div>
+        <p style="color: var(--on-surface-variant);">${tool.summary}</p>
+        <div class="inspector-section">
+          <span class="inspector-k">Where to access</span>
+          <strong>${tool.access}</strong>
+        </div>
+        <div class="inspector-section">
+          <span class="inspector-k">Verified strengths (from Futurepedia walkthroughs)</span>
+          <ul class="inspector-list">
+            ${tool.strengths.map(function(s) { return `<li>${s}</li>`; }).join(``)}
+          </ul>
+        </div>
+        <div class="inspector-section">
+          <span class="inspector-k">Real caveats &amp; limits</span>
+          <ul class="inspector-list" style="color: var(--on-surface-variant);">
+            ${tool.caveats.map(function(c) { return `<li>${c}</li>`; }).join(``)}
+          </ul>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; padding-top: var(--space-sm);">
+          <button type="button" class="btn-primary" onclick="toggleSaveTool('${tool.id}')">
+            <i data-lucide="${isSaved ? `check` : `bookmark`}" aria-hidden="true" width="16" height="16"></i>
+            ${isSaved ? `Saved in Your Stack` : `Save to My Stack`}
+          </button>
+        </div>
+      `;
+    }
+
+    function selectTool(id) {
+      appState.selectedToolId = id;
+      renderDirectory();
+      persistState();
+    }
+
+    function toggleSaveTool(id) {
+      const idx = appState.savedTools.indexOf(id);
+      if (idx === -1) {
+        appState.savedTools.push(id);
+      } else {
+        appState.savedTools.splice(idx, 1);
+      }
+      renderDirectory();
+      renderSavedStack();
+      persistState();
+    }
+
+    function handleSearchInput(val) {
+      appState.search = val;
+      renderDirectory();
+    }
+
+    function handlePricingChange(val) {
+      appState.pricing = val;
+      renderDirectory();
+    }
+
+    function setCategoryFilter(cat) {
+      appState.category = cat;
+      const buttons = document.querySelectorAll(`[data-cat]`);
+      buttons.forEach(function(b) {
+        b.classList.toggle(`is-active`, b.getAttribute(`data-cat`) === cat);
+      });
+      renderDirectory();
+    }
+
+    function toggleSavedFilter() {
+      appState.savedOnly = !appState.savedOnly;
+      const btn = document.getElementById(`btn-saved-only`);
+      if (btn) btn.setAttribute(`aria-pressed`, appState.savedOnly ? `true` : `false`);
+      renderDirectory();
+    }
+
+    function resetDirectoryFilters() {
+      appState.search = ``;
+      appState.category = `all`;
+      appState.pricing = `all`;
+      appState.savedOnly = false;
+      const searchEl = document.getElementById(`tool-search`);
+      if (searchEl) searchEl.value = ``;
+      const priceEl = document.getElementById(`pricing-select`);
+      if (priceEl) priceEl.value = `all`;
+      const savedBtn = document.getElementById(`btn-saved-only`);
+      if (savedBtn) savedBtn.setAttribute(`aria-pressed`, `false`);
+      setCategoryFilter(`all`);
+    }
+
+    function updateSavedCounters() {
+      const count = appState.savedTools.length;
+      const badge = document.getElementById(`saved-count-badge`);
+      if (badge) badge.textContent = String(count);
+      const kpi = document.getElementById(`kpi-saved-caption`);
+      if (kpi) kpi.textContent = `${count} ${count === 1 ? `tool` : `tools`} saved to stack`;
+    }
+
+    /* =========================================================================
+       SECTION 2: ECOSYSTEMS MATRIX
+       ========================================================================= */
+    function renderEcosystems() {
+      const rec = ECO_RECOMMENDATIONS[appState.ecoFocus] || ECO_RECOMMENDATIONS.all;
+      const banner = document.getElementById(`eco-recommendation-banner`);
+      if (banner) {
+        banner.innerHTML = `
+          <span class="eyebrow">Strategic Guidance</span>
+          <h3 style="margin-bottom: var(--space-xs);">${rec.title}</h3>
+          <p style="color: var(--on-surface-variant); max-width: 72ch;">${rec.body}</p>
+        `;
+      }
+
+      const tbody = document.getElementById(`eco-matrix-body`);
+      if (tbody) {
+        tbody.innerHTML = ECO_MATRIX.map(function(row) {
+          return `
+            <tr>
+              <td><strong>${row.dim}</strong></td>
+              <td style="${appState.ecoFocus === `chatgpt` ? `background-color: var(--primary-container);` : ``}">${row.chatgpt}</td>
+              <td style="${appState.ecoFocus === `claude` ? `background-color: var(--primary-container);` : ``}">${row.claude}</td>
+              <td style="${appState.ecoFocus === `gemini` ? `background-color: var(--primary-container);` : ``}">${row.gemini}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      const tabs = document.querySelectorAll(`[data-eco]`);
+      tabs.forEach(function(t) {
+        t.setAttribute(`aria-selected`, t.getAttribute(`data-eco`) === appState.ecoFocus ? `true` : `false`);
+      });
+    }
+
+    function setEcosystemFocus(focus) {
+      appState.ecoFocus = focus;
+      renderEcosystems();
+      persistState();
+    }
+
+    /* =========================================================================
+       SECTION 3: BENCHMARKS & MODEL ADVISOR (Chart.js)
+       ========================================================================= */
+    function setBenchmarkChart(mode) {
+      appState.benchMode = mode;
+      const btnImg = document.getElementById(`btn-bench-image`);
+      const btnVid = document.getElementById(`btn-bench-video`);
+      if (btnImg) btnImg.setAttribute(`aria-selected`, mode === `image` ? `true` : `false`);
+      if (btnVid) btnVid.setAttribute(`aria-selected`, mode === `video` ? `true` : `false`);
+
+      const titleEl = document.getElementById(`bench-chart-title`);
+      const subEl = document.getElementById(`bench-chart-subtitle`);
+
+      if (mode === `image`) {
+        if (titleEl) titleEl.textContent = `Image Generator Category Strengths (Relative Test Score)`;
+        if (subEl) subEl.textContent = `ChatGPT Image 2.5 (Flare/Sunburst) won the most categories overall; Nano Banana 2.1 placed #2 and led human character consistency; Seedream 5.0 Pro won 6 categories; Flux 3 won 2 editing tests.`;
+      } else {
+        if (titleEl) titleEl.textContent = `2026 Video Generator Capability Profile (Relative Test Score)`;
+        if (subEl) subEl.textContent = `Across 9 tested models: Veo 3.1 leads dialogue/SFX sync, Kling 3.0 leads cinematic movement & leniency, Sora 2 excels at physics/debris, and Grok Imagine surprised with multiple category wins.`;
+      }
+
+      renderBenchmarkChart();
+      persistState();
+    }
+
+    function renderBenchmarkChart() {
+      const canvas = document.getElementById(`benchmarkChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      if (benchChartInstance) {
+        benchChartInstance.destroy();
+        benchChartInstance = null;
+      }
+
+      const c1 = getToken(`--data-1`);
+      const c2 = getToken(`--data-2`);
+      const c3 = getToken(`--data-3`);
+      const c4 = getToken(`--data-4`);
+      const gridColor = getToken(`--outline-variant`);
+      const labelColor = getToken(`--on-surface-variant`);
+
+      const config = appState.benchMode === `image`
+        ? {
+            labels: [`Dense Infographics`, `Photorealism`, `Style Transfer`, `Character Sheets`, `Human Consistency`, `Thumbnail Re-Edits`],
+            datasets: [
+              { label: `ChatGPT Image 2.5`, data: [9.8, 9.4, 9.5, 9.6, 7.8, 7.2], backgroundColor: c1, borderRadius: 4 },
+              { label: `Nano Banana 2.1`, data: [7.6, 8.5, 8.1, 8.2, 9.6, 8.2], backgroundColor: c2, borderRadius: 4 },
+              { label: `Seedream 5.0 Pro`, data: [7.9, 8.3, 8.0, 8.1, 8.6, 9.2], backgroundColor: c3, borderRadius: 4 },
+              { label: `Flux 3 Image`, data: [6.5, 7.8, 7.4, 7.2, 7.5, 8.4], backgroundColor: c4, borderRadius: 4 }
+            ]
+          }
+        : {
+            labels: [`Dialogue & SFX Sync`, `Complex Motion`, `Physics & Debris`, `Prompt Leniency`, `Multi-Challenge Consistency`],
+            datasets: [
+              { label: `Veo 3.1`, data: [9.6, 8.7, 8.8, 6.8, 9.1], backgroundColor: c1, borderRadius: 4 },
+              { label: `Kling 3.0`, data: [8.4, 9.5, 8.9, 9.3, 9.0], backgroundColor: c2, borderRadius: 4 },
+              { label: `Grok Imagine`, data: [8.2, 9.0, 8.6, 9.2, 9.1], backgroundColor: c3, borderRadius: 4 },
+              { label: `Sora 2`, data: [8.0, 8.8, 9.4, 7.0, 8.3], backgroundColor: c4, borderRadius: 4 }
+            ]
+          };
+
+      benchChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: config,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              labels: { color: labelColor, boxWidth: 12, usePointStyle: true }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: labelColor }
+            },
+            y: {
+              min: 0,
+              max: 10,
+              grid: { color: gridColor },
+              ticks: { color: labelColor }
+            }
+          }
+        }
+      });
+    }
+
+    function updateModelRecommendation(taskKey) {
+      const box = document.getElementById(`model-advisor-output`);
+      if (!box) return;
+      const item = MODEL_ADVISOR[taskKey] || MODEL_ADVISOR.infographic;
+      box.innerHTML = `
+        <span class="chip" style="justify-self: start;">Recommended Pick</span>
+        <strong style="font-size: 1.125rem; margin-top: var(--space-xs);">${item.winner}</strong>
+        <span style="color: var(--on-surface);"><strong>Runner-up:</strong> ${item.runnerUp}</span>
+        <span style="margin-top: var(--space-xs);">${item.tip}</span>
+      `;
+    }
+
+    /* =========================================================================
+       SECTION 4: AGENT SKILLS GRID
+       ========================================================================= */
+    function renderSkills() {
+      const grid = document.getElementById(`skills-grid`);
+      if (!grid) return;
+      grid.innerHTML = SKILLS.map(function(sk, idx) {
+        return `
+          <div class="tile" style="display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md);">
+            <div style="display: grid; gap: var(--space-xs);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <span class="eyebrow" style="margin: 0;">${sk.tag}</span>
+                <span class="chip neutral">${sk.compat.split(`·`)[0].trim()}</span>
+              </div>
+              <h3 style="font-size: 1.125rem; font-weight: 700;">${sk.name}</h3>
+              <p style="font-size: 0.875rem; color: var(--on-surface-variant);">${sk.desc}</p>
+              <div class="surface-item" style="margin-top: var(--space-xs);">
+                <strong>Pro Customization Tip</strong>
+                <span>${sk.tip}</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size: var(--caption-size); color: var(--on-surface-variant); margin-bottom: var(--space-xs);">Works in: ${sk.compat}</div>
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <button type="button" class="btn-secondary" onclick="copySkillPrompt(${idx})">
+                  <i data-lucide="copy" aria-hidden="true" width="15" height="15"></i> Copy Starter Prompt
+                </button>
+                <span class="inline-status" id="skill-copy-${idx}" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function copySkillPrompt(idx) {
+      const sk = SKILLS[idx];
+      if (!sk) return;
+      copyTextValue(sk.prompt, `skill-copy-${idx}`);
+    }
+
+    /* =========================================================================
+       SECTION 5: PROMPT BUILDER & AEO CHART
+       ========================================================================= */
+    function loadPromptPreset(key) {
+      const inst = document.getElementById(`icc-instructions`);
+      const ctx = document.getElementById(`icc-context`);
+      const con = document.getElementById(`icc-constraints`);
+      if (!inst || !ctx || !con) return;
+
+      if (key === `research`) {
+        inst.value = `Compare the top 3 approaches to deploying internal AI agents for customer support triage.`;
+        ctx.value = `We run on Gmail, Asana, and Zendesk with a non-technical 8-person support team. Prioritize low maintenance and zero data leaks.`;
+        con.value = `Cite real trade-offs, flag uncertain claims, and present a decision matrix under 500 words.`;
+      } else if (key === `app`) {
+        inst.value = `Build an interactive internal Kanban dashboard that extracts action items from meeting transcripts.`;
+        ctx.value = `I am non-technical. Our team uses Granola for meeting notes and Asana for task ownership.`;
+        con.value = `Switch to Plan Mode first. Keep the UI clean, high-contrast, and usable on desktop without touching code.`;
+      } else {
+        inst.value = `Design a 3-channel AEO & social campaign based on our latest product release.`;
+        ctx.value = `Our customers discover tools through YouTube explainers, Reddit threads, and comparison listicles.`;
+        con.value = `Avoid generic AI buzzwords or hype. Output 3 concrete hooks, 1 comparison article outline, and 1 YouTube intro.`;
+      }
+      buildIccPrompt();
+    }
+
+    function buildIccPrompt() {
+      const inst = (document.getElementById(`icc-instructions`) || {}).value || ``;
+      const ctx = (document.getElementById(`icc-context`) || {}).value || ``;
+      const con = (document.getElementById(`icc-constraints`) || {}).value || ``;
+      const useInterview = (document.getElementById(`chk-interview`) || {}).checked;
+      const useConfidence = (document.getElementById(`chk-confidence`) || {}).checked;
+      const useCitations = (document.getElementById(`chk-citations`) || {}).checked;
+      const useContrarian = (document.getElementById(`chk-contrarian`) || {}).checked;
+
+      const lines = [
+        `INSTRUCTIONS:\n${inst.trim()}`,
+        `\nCONTEXT:\n${ctx.trim()}`,
+        `\nCONSTRAINTS:\n${con.trim()}`
+      ];
+
+      const extras = [];
+      if (useConfidence) extras.push(`Indicate a confidence level (High / Medium / Low) for every key factual claim.`);
+      if (useCitations) extras.push(`Cite your exact sources, and explicitly say "I don’t know" rather than guessing if a detail is missing from verified sources.`);
+      if (useContrarian) extras.push(`After your recommendation, include one sharp critique from an expert who would disagree with your approach.`);
+      if (useInterview) extras.push(`CONTEXT INTERVIEW: Before generating the final answer, ask me 4–6 targeted clarifying questions to gather any missing context that will make your output tailored to my exact situation.`);
+
+      if (extras.length > 0) {
+        lines.push(`\nVERIFICATION & WORKFLOW RULES:\n- ${extras.join(`\n- `)}`);
+      }
+
+      const out = document.getElementById(`icc-output`);
+      if (out) out.textContent = lines.join(`\n`);
+    }
+
+    function setLabRightMode(mode) {
+      appState.labRightMode = mode;
+      const tabAudit = document.getElementById(`tab-audit`);
+      const tabAeo = document.getElementById(`tab-aeo`);
+      const pAudit = document.getElementById(`lab-audit-panel`);
+      const pAeo = document.getElementById(`lab-aeo-panel`);
+      const title = document.getElementById(`lab-right-title`);
+
+      if (tabAudit) tabAudit.setAttribute(`aria-selected`, mode === `audit` ? `true` : `false`);
+      if (tabAeo) tabAeo.setAttribute(`aria-selected`, mode === `aeo` ? `true` : `false`);
+      if (pAudit) pAudit.style.display = mode === `audit` ? `grid` : `none`;
+      if (pAeo) pAeo.style.display = mode === `aeo` ? `grid` : `none`;
+      if (title) title.textContent = mode === `audit` ? `NotebookLM 3-Prompt Audit` : `AEO 2026 Citation Breakdown`;
+
+      if (mode === `aeo`) {
+        renderAeoChart();
+      }
+    }
+
+    function renderAeoChart() {
+      const canvas = document.getElementById(`aeoChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (aeoChartInstance) {
+        aeoChartInstance.destroy();
+        aeoChartInstance = null;
+      }
+
+      const c1 = getToken(`--data-1`);
+      const c2 = getToken(`--data-2`);
+      const c3 = getToken(`--data-3`);
+      const c4 = getToken(`--data-4`);
+      const ctxColor = getToken(`--data-context`);
+      const labelColor = getToken(`--on-surface-variant`);
+      const gridColor = getToken(`--outline-variant`);
+
+      aeoChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels: [`Listicles (Top Citation Bucket)`, `Multimedia / YouTube (#1 Domain)`, `Editorial Blogs & Guides`, `Peer & Review Sites`, `Own Homepage & Product Docs`],
+          datasets: [{
+            label: `Observed Citation Share / Weight`,
+            data: [35, 24, 18, 14, 9],
+            backgroundColor: [c1, c2, c3, c4, ctxColor],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 40,
+              grid: { color: gridColor },
+              ticks: {
+                color: labelColor,
+                callback: function(v) { return `${v}%`; }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: labelColor }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       SECTION 6: 7-LEVEL MASTERY TRACKER & SAVED STACK
+       ========================================================================= */
+    function renderMastery() {
+      const list = document.getElementById(`mastery-levels-list`);
+      if (!list) return;
+
+      const totalItems = MASTERY_LEVELS.reduce(function(acc, lvl) { return acc + lvl.items.length; }, 0);
+      const doneCount = appState.completedMilestones.length;
+      const pct = totalItems > 0 ? Math.round((doneCount / totalItems) * 100) : 0;
+
+      const fill = document.getElementById(`mastery-progress-fill`);
+      if (fill) fill.style.width = `${pct}%`;
+      const countLbl = document.getElementById(`mastery-count-label`);
+      if (countLbl) countLbl.textContent = `${doneCount} / ${totalItems}`;
+      const kpiPct = document.getElementById(`kpi-mastery-pct`);
+      if (kpiPct) kpiPct.textContent = `${pct}%`;
+
+      let tierText = `Level 1 · Casual Explorer`;
+      if (doneCount >= 13) tierText = `Level 7 · Autonomous AI Architect`;
+      else if (doneCount >= 10) tierText = `Level 6 · Vibe Coding Builder`;
+      else if (doneCount >= 7) tierText = `Level 5 · Workflow Automator`;
+      else if (doneCount >= 5) tierText = `Level 4 · Multi-Tool Practitioner`;
+      else if (doneCount >= 3) tierText = `Level 3 · Context Engineer`;
+      else if (doneCount >= 1) tierText = `Level 2 · Structured Prompter`;
+
+      const tierTitle = document.getElementById(`mastery-tier-title`);
+      if (tierTitle) tierTitle.textContent = tierText;
+
+      list.innerHTML = MASTERY_LEVELS.map(function(lvl) {
+        return `
+          <div class="level-item">
+            <div class="level-header">
+              <strong>${lvl.title}</strong>
+            </div>
+            ${lvl.items.map(function(item) {
+              const checked = appState.completedMilestones.includes(item.id);
+              return `
+                <label class="check-label" style="background-color: var(--surface-container-low);">
+                  <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleMilestone('${item.id}')">
+                  <span>${item.text}</span>
+                </label>
+              `;
+            }).join(``)}
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function toggleMilestone(id) {
+      const idx = appState.completedMilestones.indexOf(id);
+      if (idx === -1) appState.completedMilestones.push(id);
+      else appState.completedMilestones.splice(idx, 1);
+      renderMastery();
+      persistState();
+    }
+
+    function renderSavedStack() {
+      const container = document.getElementById(`saved-stack-container`);
+      if (!container) return;
+
+      if (appState.savedTools.length === 0) {
+        container.innerHTML = `
+          <div class="surface-item" style="text-align: center; padding: var(--space-xl) var(--space-md);">
+            <strong>No tools saved yet</strong>
+            <span>Click the bookmark icon on any tool in the Directory above to build your personal 2026 stack.</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.savedTools.map(function(id) {
+        const tool = TOOLS.find(function(t) { return t.id === id; });
+        if (!tool) return ``;
+        return `
+          <div class="surface-item" style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <strong>${tool.name}</strong>
+              <span style="display: block;">${tool.categoryLabel} · ${tool.pricingLabel}</span>
+            </div>
+            <div style="display: flex; gap: var(--space-xs);">
+              <button type="button" class="btn-secondary" onclick="selectTool('${tool.id}'); document.getElementById('directory').scrollIntoView();">Inspect</button>
+              <button type="button" class="btn-secondary" onclick="toggleSaveTool('${tool.id}')" aria-label="Remove ${tool.name} from saved stack">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`is-armed`);
+        btn.textContent = `Click again to confirm reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`is-armed`);
+      btn.textContent = `Reset Progress`;
+      appState.savedTools = [];
+      appState.completedMilestones = [];
+      renderDirectory();
+      renderMastery();
+      renderSavedStack();
+      persistState();
+    }
+
+    function exportUserPlan() {
+      const savedNames = appState.savedTools.map(function(id) {
+        const t = TOOLS.find(function(x) { return x.id === id; });
+        return t ? `- ${t.name} (${t.categoryLabel} | ${t.access})` : `- ${id}`;
+      });
+      const completed = [];
+      MASTERY_LEVELS.forEach(function(lvl) {
+        lvl.items.forEach(function(it) {
+          const mark = appState.completedMilestones.includes(it.id) ? `[x]` : `[ ]`;
+          completed.push(`${mark} ${lvl.title}: ${it.text}`);
+        });
+      });
+
+      const content = [
+        `2026 AI TOOLS, WORKFLOWS & ECOSYSTEM ACTION PLAN`,
+        `==================================================`,
+        ``,
+        `SAVED AI STACK (${savedNames.length} tools):`,
+        savedNames.length ? savedNames.join(`\n`) : `(None saved yet)`,
+        ``,
+        `7-LEVEL AI MASTERY CHECKLIST:`,
+        completed.join(`\n`),
+        ``,
+        `GENERATED ICC PROMPT TEMPLATE:`,
+        (document.getElementById(`icc-output`) || {}).textContent || ``
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `2026-ai-stack-action-plan.txt`
+        });
+      }
+    }
+
+    /* =========================================================================
+       UTILITIES & INITIALIZATION
+       ========================================================================= */
+    function copyTextValue(text, statusId) {
+      const statusEl = document.getElementById(statusId);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function() {
+          if (statusEl) statusEl.textContent = `Copied to clipboard`;
+          setTimeout(function() { if (statusEl) statusEl.textContent = ``; }, 2200);
+        }).catch(function() {
+          if (statusEl) statusEl.textContent = `Ready to copy from text box`;
+        });
+      } else {
+        if (statusEl) statusEl.textContent = `Select text above to copy`;
+      }
+    }
+
+    async function initApp() {
+      await loadPersistedState();
+      renderDirectory();
+      renderEcosystems();
+      setBenchmarkChart(appState.benchMode || `image`);
+      updateModelRecommendation(`infographic`);
+      renderSkills();
+      buildIccPrompt();
+      setLabRightMode(`audit`);
+      renderMastery();
+      renderSavedStack();
+      if (window.lucide) window.lucide.createIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
